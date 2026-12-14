@@ -1,0 +1,96 @@
+﻿import React,{useState as state,useEffect,useRef} from 'react'
+import {createRoot} from 'react-dom/client'
+import {motion} from 'framer-motion'
+const Debrief=React.lazy(()=>import('./Debrief'))
+import {Radio,ArrowRight,Ship,Pause,Play,PhoneIncoming,Cpu,MapPin,Clock,ShieldCheck,BookOpen,MessageCircle,RotateCcw,X,Waves,Check} from 'lucide-react'
+import Map from './Map'
+import missions from './missions.json'
+import {act,pending,start,stats} from './engine.mjs'
+import './style.css'
+
+const pad=n=>String(n).padStart(2,'0')
+const clock=t=>pad(Math.floor(t/60))+':'+pad(t%60)
+async function api(path,method='GET'){
+ const r=await fetch('/api/'+path,{method,signal:AbortSignal.timeout(20000)})
+ const d=await r.json()
+ if(!r.ok)throw Error(d.error)
+ return d
+}
+function Lab(){
+ const [data,set]=state(null)
+ return <><h2>Intel Performance Lab</h2><p>Call 01 · CPU · one warm-up and 20 timed passes per runtime. Median inference only.</p>
+ <button onClick={async()=>{set('busy');try{set(await api('lab','POST'))}catch{set('error')}}} disabled={data==='busy'}>Run benchmark <Cpu/></button>
+ {data==='busy'?<p>Benchmarking…</p>:data==='error'?<p>Benchmark unavailable. Check the local API and model.</p>:data&&<><p>{data.cpu} · Detected {data.devices.join(', ')}</p><h3>OpenVINO {data.openvino.toFixed(2)} ms</h3><h3>ONNX Runtime {data.baseline.toFixed(2)} ms</h3></>}</>
+}
+function Audio({id,paused}){
+ const ref=useRef(),[bars,set]=state([]),[ratio,seek]=state(0),[playing,toggle]=state(false),[error,fail]=state(false)
+ const url='/audio/'+id+'.wav'
+ useEffect(()=>{
+ const ctx=new AudioContext()
+ fetch(url).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(b=>{
+ const a=b.getChannelData(0),n=Math.floor(a.length/70)
+ set(Array.from({length:70},(_,i)=>Math.max(...a.slice(i*n,i*n+n).map(Math.abs))))
+ }).catch(()=>{}).finally(()=>ctx.close())
+ },[])
+ useEffect(()=>{if(paused)ref.current.pause()},[paused])
+ return <div className="flex items-center gap-3 my-4"><audio ref={ref} src={url} onError={()=>fail(true)} onPlay={()=>toggle(true)} onPause={()=>toggle(false)} onTimeUpdate={e=>seek(e.target.currentTime/e.target.duration)}/>
+ <button aria-label="Play or pause recording" disabled={error} onClick={()=>playing?ref.current.pause():ref.current.play().catch(()=>fail(true))}>{playing?<Pause/>:<Play/>}</button>
+ {error?'Audio unavailable':<div className="wave">{bars.map((v,i)=><i key={i} style={{height:3+v*45,opacity:i/70<=ratio?1:.42}}/>)}</div>}</div>
+}
+function Analysis({id}){
+ const [d,set]=state(null)
+ useEffect(()=>{api('analyze/'+id).then(set).catch(()=>set(false))},[])
+ return <section className="analysis"><label><Cpu/> OpenVINO · AASIST</label>
+ {d===null?'Analyzing waveform…':!d?'AI offline · use caller evidence':<>
+ <h3>Spoof margin <strong>{d.margin>0?'+':''}{d.margin}</strong></h3>
+ <small>{d.device.join()} · {d.ms} ms inference · {d.prep} ms prep</small>
+ <p>Positive leans synthetic. Uncalibrated, uncertainty unknown. Voice alone cannot establish need.</p></>}</section>
+}
+function App(){
+ const [index,choose]=state(0),[ai,assist]=state(true),[s,update]=state(null),[id,select]=state(1),[panel,show]=state(''),[round,reset]=state(0)
+ const m=missions[index],q=s?pending(s):[],c=q.find(x=>x.id===id)||q[0],a=s&&stats(s)
+ function begin(mode){assist(mode);update(start(m));select(m.calls[0].id);show('');reset(round+1)}
+ function move(action){
+ const next=act(s,c.id,action),list=pending(next)
+ update(next)
+ if(action==='hold')select(list.find(x=>x.id!==c.id)?.id||c.id)
+ else if(!list.some(x=>x.id===c.id))select(list[0]?.id)
+ }
+ return <>
+ <header><b className="flex items-center gap-2"><Radio/> DISPATCH <em>112</em></b>
+ {s?<><label>{m.name}</label><span><Clock/> {clock(s.time)} · {a.score} PTS</span><button onClick={()=>c?show('Pause'):update(null)}>{c?<><Pause/> Pause shift</>:'Main menu'}</button></>:<><button onClick={()=>show('Guide')}><BookOpen/> How to play</button><button onClick={()=>show('Lab')}><Cpu/> Intel Lab</button></>}</header>
+ {!s?<main className="menu">
+ <div className="art"><Map hero calls={[m.calls[0],m.calls[1]]} active={m.calls[0].id}/></div>
+ <motion.div initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} className="intro">
+ <label><span className="dot"/> Bengaluru &nbsp; / &nbsp; Flood simulation</label>
+ <h1>DISPATCH <em>112</em><br/><span>HOAX HOUR</span></h1>
+ <p>Every second counts. Not every voice can be trusted.</p>
+ </motion.div>
+ <div className="chooser"><label>Select mission</label><div className="choices">{missions.map((x,i)=><button key={i} className={index===i?'selected':''} onClick={()=>choose(i)}><label>0{i+1} / {['Training','Intermediate','Expert'][i]} {index===i&&<Check/>}</label><h3>{x.name}</h3><small>{x.calls.length} calls · {x.units} rescue {x.units===1?'unit':'units'}</small></button>)}</div>
+ <div className="flex items-center gap-3 flex-wrap"><button className="primary" onClick={()=>begin(ai)}>Start shift <ArrowRight/></button><button onClick={()=>assist(!ai)}><Cpu/> AI assistance {ai?'on':'off'}</button><small>Fictional exercise · Synthetic narration</small></div></div>
+ </main>:!c?<React.Suspense fallback="Preparing debrief..."><Debrief key={round} {...{s,m,ai,begin}}/></React.Suspense>:
+ <main className="console">
+ <aside><label><PhoneIncoming/> Call queue / {q.length}</label>
+ {q.map(x=><button key={x.id} className={x===c?'selected':''} onClick={()=>select(x.id)}><b>#{pad(x.id)} {x.place}</b><small>{x.until-s.time}s left</small></button>)}
+ <label><Ship/> Rescue fleet</label>
+ {s.fleet.map((t,i)=><p key={i}>Boat {pad(i+1)} <strong>{t>s.time?'Busy '+(t-s.time)+'s':'Ready'}</strong></p>)}
+ <label>Incident feed</label>{s.feed.slice(0,5).map((f,i)=><p key={i}>{f}</p>)}</aside>
+ <article><label><MapPin/> Bengaluru / Sector 04</label><Map calls={q} time={s.time} select={select} active={c.id}/>
+ <div className="flex justify-between"><label><Waves/> Flood extent +{Math.round(s.time*.25)} m</label><label>{a.saved} rescued</label></div></article>
+ <section className="call"><motion.div key={round+'-'+c.id} initial={{opacity:.45}} animate={{opacity:1}}>
+ <label>Incoming / {pad(c.id)} <em>{c.until-s.time}s remaining</em></label><h2>{c.place}</h2>
+ <Audio id={c.id} paused={!!panel}/><small>Synthetic narration · fictional caller</small>
+ <blockquote>“{c.line}”</blockquote>
+ {c.ask&&<p>Caller — {c.detail}</p>}{c.verify&&<p>Field report — {c.report}</p>}
+ {ai&&<Analysis id={c.id}/>}</motion.div>
+ <div className="actions">
+ <button className="primary" disabled={s.fleet.every(t=>t>s.time)} onClick={()=>move('dispatch')}><Ship/> Dispatch unit · 10s</button>
+ <button disabled={c.ask} onClick={()=>move('ask')}><MessageCircle/> Ask · 10s</button><button disabled={c.verify} onClick={()=>move('verify')}><ShieldCheck/> Verify · 20s</button>
+ <button onClick={()=>move('hold')}>Hold · 10s</button><button onClick={()=>move('dismiss')}>Dismiss · 10s</button></div></section>
+ </main>}
+ {panel&&<div className="overlay"><div className="dialog"><button className="float-right" aria-label="Close" onClick={()=>show('')}><X/></button>
+ {panel==='Lab'?<Lab/>:panel==='Pause'?<><h2>Shift paused</h2><button onClick={()=>show('')}>Resume</button><button onClick={()=>begin(ai)}>Restart</button><button onClick={()=>{show('');update(null)}}>Main menu</button></>:<><h2>How to play</h2><p>Select a numbered call on the map or in the queue. Listen, read and decide before its window closes. Only actions advance time.</p><p>Ask for details or verify with a field team. Hold to rotate calls. Dispatch commits a boat for 50 seconds. Dismiss closes the case permanently.</p><p>All voices are synthesized for this exercise. The model hears the recording, never the story. An assistive voice may represent real danger.</p><p>+100 per life, +25 per correct dismissal, +15 per verified correct decision. Lose 100 per missed emergency or 50 per wasted trip.</p><button onClick={()=>show('')}>Understood</button></>}</div></div>}
+ </>
+}
+createRoot(document.getElementById('root')).render(<App/>)
+

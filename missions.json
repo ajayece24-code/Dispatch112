@@ -1,0 +1,174 @@
+[
+  {
+    "name": "First Response",
+    "units": 1,
+    "calls": [
+      {
+        "id": 1,
+        "at": 0,
+        "until": 60,
+        "people": 3,
+        "role": "Human",
+        "line": "The water is up to the bus windows. Three of us are on the roof.",
+        "detail": "Blue bus by the clock tower.",
+        "report": "Traffic camera shows three figures.",
+        "place": "Indiranagar"
+      },
+      {
+        "id": 2,
+        "at": 10,
+        "until": 90,
+        "people": 0,
+        "role": "Confused",
+        "line": "I can hear someone crying in the parking garage.",
+        "detail": "I am across the road. I cannot see inside.",
+        "report": "Patrol found an unattended car alarm.",
+        "place": "Ulsoor"
+      },
+      {
+        "id": 3,
+        "at": 30,
+        "until": 100,
+        "people": 2,
+        "role": "Human · static",
+        "line": "Hello? The stairs are gone. My sister and I are stuck upstairs.",
+        "detail": "Look for a yellow sheet.",
+        "report": "Neighbour confirms two residents.",
+        "place": "Koramangala"
+      }
+    ]
+  },
+  {
+    "name": "False Alarm",
+    "units": 1,
+    "calls": [
+      {
+        "id": 4,
+        "at": 0,
+        "until": 80,
+        "people": 0,
+        "role": "Human hoax",
+        "line": "Send every boat. A whole school bus went under.",
+        "detail": "No, I cannot give you a registration.",
+        "report": "School confirms all buses at depot.",
+        "place": "Koramangala"
+      },
+      {
+        "id": 5,
+        "at": 0,
+        "until": 60,
+        "people": 2,
+        "role": "Assistive speech",
+        "line": "My speech tablet is low on power. We need help on the balcony.",
+        "detail": "Flat twelve. We have a red umbrella.",
+        "report": "Building guard sees two people.",
+        "place": "Shivajinagar"
+      },
+      {
+        "id": 6,
+        "at": 30,
+        "until": 110,
+        "people": 0,
+        "role": "Synthetic hoax",
+        "line": "Bridge collapse. Divert all units to the south entrance.",
+        "detail": "Bridge collapse. Divert all units.",
+        "report": "Bridge camera shows normal traffic.",
+        "place": "Domlur"
+      },
+      {
+        "id": 7,
+        "at": 50,
+        "until": 120,
+        "people": 4,
+        "role": "Human",
+        "line": "The clinic generator is out. Four patients are stranded.",
+        "detail": "Ground floor ward by the temple.",
+        "report": "Ward register confirms four patients.",
+        "place": "Richmond Town"
+      }
+    ]
+  },
+  {
+    "name": "Hoax Hour",
+    "units": 2,
+    "calls": [
+      {
+        "id": 8,
+        "at": 0,
+        "until": 60,
+        "people": 0,
+        "role": "Synthetic hoax",
+        "line": "The market is underwater. There are at least twenty people here.",
+        "detail": "I see them near the old fountain.",
+        "report": "Market evacuated yesterday. Fountain removed last year.",
+        "place": "Domlur"
+      },
+      {
+        "id": 9,
+        "at": 0,
+        "until": 50,
+        "people": 3,
+        "role": "Human · static",
+        "line": "Can you hear me? Three of us in a van. It is starting to float.",
+        "detail": "We are beside the bakery sign.",
+        "report": "Bakery owner sees a van drifting.",
+        "place": "Richmond Town"
+      },
+      {
+        "id": 10,
+        "at": 0,
+        "until": 90,
+        "people": 1,
+        "role": "Assistive speech",
+        "line": "I use a voice app. Water has reached my bed.",
+        "detail": "My carer left before the rain.",
+        "report": "Care team confirms resident is alone.",
+        "place": "MG Road"
+      },
+      {
+        "id": 11,
+        "at": 20,
+        "until": 100,
+        "people": 0,
+        "role": "Human hoax",
+        "line": "There is a family trapped on the stadium lights. Hurry!",
+        "detail": "My friend sent a picture.",
+        "report": "Photo matches last summer’s drill.",
+        "place": "Indiranagar"
+      },
+      {
+        "id": 12,
+        "at": 30,
+        "until": 110,
+        "people": 5,
+        "role": "Human",
+        "line": "Five of us on the warehouse roof. The wall is cracking.",
+        "detail": "Ignore the empty building sign. We work nights.",
+        "report": "Night manager confirms crew still inside.",
+        "place": "Ulsoor"
+      },
+      {
+        "id": 13,
+        "at": 60,
+        "until": 130,
+        "people": 0,
+        "role": "Confused",
+        "line": "Another van has gone under near the bakery.",
+        "detail": "I saw it on a live stream.",
+        "report": "Delayed replay of the first van incident.",
+        "place": "Koramangala"
+      },
+      {
+        "id": 14,
+        "at": 80,
+        "until": 150,
+        "people": 2,
+        "role": "Human",
+        "line": "Two kids are waving from the library steps.",
+        "detail": "East door, near the bicycle rack.",
+        "report": "Librarian confirms two missing readers.",
+        "place": "Shivajinagar"
+      }
+    ]
+  }
+]

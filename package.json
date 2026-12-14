@@ -1,0 +1,25 @@
+{
+  "name": "dispatch112",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test engine.test.mjs",
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "5.2.0",
+    "framer-motion": "12.43.0",
+    "lucide-react": "0.548.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "3.11.3",
+    "tailwindcss": "4.3.5",
+    "vite": "7.3.8"
+  },
+  "private": true
+}
