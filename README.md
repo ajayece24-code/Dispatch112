@@ -1,10 +1,10 @@
 # Dispatch 112 • Hoax Hour
 
-A fictional, turn-based Bengaluru flood exercise for Game for Good 2026, Track 3. Compare caller evidence against a real speech anti-spoofing model. All demo audio is machine narration. Human roles exist in the story only.
+A fictional, turn-based Bengaluru flood exercise for Game for Good 2026, Track 3. Compare caller evidence against a real speech anti-spoofing model. The initial pack is entirely synthetic. See [recordings](RECORDINGS.md) to import seven consented human takes and [evaluation](EVALUATION.md) for measured limitations.
 
 ## Play on Windows
 
-Use Intel Windows, PowerShell 7, Python 3.14 with the py launcher, Node 24 with npm and installed English Windows speech voices. Run from the repository in PowerShell. Setup needs internet for packages. It regenerates the numbered demo WAV files, so keep custom recordings separately.
+Use Intel Windows, PowerShell 7, Python 3.14 with the py launcher, Node 24 with npm and installed English Windows speech voices. Run from the repository in PowerShell. Setup needs internet for packages. Setup creates narration on first use. Keep private takes outside public/.
 
 ```powershell
 .\setup.ps1
@@ -18,7 +18,7 @@ Open http://127.0.0.1:5112 and choose How to play. Stop the server with Ctrl+C. 
 ```powershell
 npm.cmd test
 npm.cmd run build
-.\.venv\Scripts\python.exe -m unittest test_api
+.\.venv\Scripts\python.exe -m unittest discover
 .\.venv\Scripts\python.exe -m pip install playwright==1.66.0
 .\.venv\Scripts\python.exe smoke.py
 ```

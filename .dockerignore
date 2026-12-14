@@ -1,0 +1,17 @@
+**
+!package.json
+!package-lock.json
+!requirements.txt
+!*.jsx
+!vite.config.js
+!engine.mjs
+!style.css
+!index.html
+!missions.json
+!audio_tools.py
+!hosted_audio.py
+!degrade.py
+!app.py
+!benchmark.py
+!aasist.onnx
+!AASIST-LICENSE

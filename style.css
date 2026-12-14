@@ -80,3 +80,9 @@ article .city{min-height:0;max-height:225px}
 label{font-size:11px;letter-spacing:.6px}
 .row{font-size:13px}
 }
+
+progress{display:block;height:5px;width:100%;accent-color:var(--ice)}
+progress.urgent{accent-color:var(--red)}
+.event{color:#7ee5bb;font-size:14px;max-width:230px}
+:focus-visible{outline:3px solid #ffbe62;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

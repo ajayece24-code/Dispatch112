@@ -2,7 +2,7 @@ import hashlib
 import time
 import wave
 from pathlib import Path
-from statistics import median
+import os
 from threading import Lock
 from flask import Flask, abort
 
@@ -31,9 +31,22 @@ def home():
     return app.send_static_file('index.html')
 
 
+@app.after_request
+def cache_policy(response):
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
+@app.get('/health')
+def health():
+    ready = runtime is not None and all((root / 'dist/audio' / f'{i}.wav').is_file() for i in range(1,15))
+    return {'ready':ready}, 200 if ready else 503
+
+
 @app.get('/api/status')
 def status():
-    return dict(devices=devices, ready=runtime is not None,
+    return dict(environment=os.getenv('GAME_ENV','Local server'), devices=devices, ready=runtime is not None,
                 device=runtime.get_property('EXECUTION_DEVICES') if runtime else [],
                 cpu=core.get_property('CPU','FULL_DEVICE_NAME') if devices else '')
 
@@ -42,6 +55,10 @@ def load_audio(i):
     path = root / 'dist' / 'audio' / f'{i}.wav'
     if not path.exists():
         path = root / 'public' / 'audio' / f'{i}.wav'
+    return read_pcm(path)
+
+
+def read_pcm(path):
     with wave.open(str(path)) as f:
         if (f.getnchannels(),f.getsampwidth(),f.getframerate()) != (1,2,16000):
             raise ValueError()
@@ -81,16 +98,8 @@ def lab():
     if runtime is None or not lock.acquire(False):
         return {'error':'Model busy or offline'},503
     try:
-        import onnxruntime as ort
-        base = ort.InferenceSession(str(model),providers=['CPUExecutionProvider'])
-        x = load_audio(1)
-        data = status()
-        for name, fn in [('baseline',lambda:base.run(None,{'wav':x})[0]),
-                         ('openvino',lambda:runtime([x])[0])]:
-            y = fn()
-            data[name] = median(timed(fn)[1] for _ in range(20))
-            data[name+'Logits'] = y.tolist()
-        return data
+        from benchmark import benchmark
+        return benchmark()
     except Exception:
         app.logger.exception('Benchmark failed')
         return {'error':'Benchmark unavailable'},503
@@ -99,6 +108,8 @@ def lab():
 
 
 if __name__ == '__main__':
+    import sys
+    sys.modules["app"] = sys.modules[__name__]
     from waitress import serve
     serve(app,host='127.0.0.1',port=5112)
 

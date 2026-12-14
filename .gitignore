@@ -3,6 +3,14 @@ node_modules/
 dist/
 *.log
 *.wav
+private/
+public/audio/sources.json
+*.m4a
+*.mp3
+*.flac
+*.ogg
+*.pem
+*.key
 __pycache__/
 .env*
 test-*.png

@@ -2,11 +2,15 @@
 
 CMR Institute of Technology • Humanity XP, Open Innovation. Deadline supplied in the brief is 15 December 2026 at noon IST.
 
-- [x] Intel Windows production build, engine and API tests
-- [x] Edge journeys for three missions and mobile width check
-- [x] CPU benchmark and model attribution
-- [x] Local setup, startup and deployment configuration
-- [ ] Confirm competition rules for hosting and synthesized assets
-- [ ] Obtain consent and distribution rights for any additional human recordings
-- [ ] Rehearse on the final Intel PC and capture fresh Lab results
-- [ ] Publish authorized repository and game URL, verify access and submit before deadline
+- [x] Preserve c26d67a on master and work on competition-final
+- [x] Clean Intel Windows setup, build, engine, audio and API tests
+- [x] Edge gameplay journeys and mobile width
+- [x] Intel CPU and UHD GPU measurements
+- [x] Small external evaluation with limitations
+- [x] Import workflow, synthetic backups and consent instructions
+- [ ] Record, review and import seven human performances per RECORDINGS.md
+- [ ] Confirm seven human and seven synthetic recordings, then rerun evaluation
+- [ ] Review repository visibility and voice rights, publish authorized branch
+- [ ] Deploy and verify public URL per DEPLOYMENT.md
+- [ ] Confirm contest rules for hosted access and synthetic fallback
+- [ ] Rehearse DEMO_SCRIPT.md on Windows and submit the verified URL before deadline

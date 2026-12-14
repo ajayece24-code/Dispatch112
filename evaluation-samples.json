@@ -1,0 +1,142 @@
+[
+  {
+    "file": "human-0.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0000",
+    "sha256": "103c3f15eb3715ebc6243d142244128a3ac39b6bfae315baa6b8dc4a8be14aa8"
+  },
+  {
+    "file": "human-1.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0001",
+    "sha256": "7a0c28ad2cca523cd7e7d72e360a3f314eeb905688358dbf6f150c0a87b87f76"
+  },
+  {
+    "file": "human-2.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0002",
+    "sha256": "ca418189ed1db4ce1bf5e6940d51a9ce870d4d52f3ef9019ccdbb2189d1a0a9c"
+  },
+  {
+    "file": "human-3.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0003",
+    "sha256": "166d138dc95c706e4eedbebb48f4ac4c8cb1b77ea796c0bc650da518308657e2"
+  },
+  {
+    "file": "human-4.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0004",
+    "sha256": "af568c26be7892254398fc5ecc6a346dc28c3e5ef1123aa6cdf8a8dda3ce1c57"
+  },
+  {
+    "file": "human-5.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0005",
+    "sha256": "414a1c8dcd58e71e979682b965d2c60768f74646c6417ffea18f840701352d63"
+  },
+  {
+    "file": "human-6.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0006",
+    "sha256": "b4ee5871dbb5084f596aa076453afc255f1416c83aec19d05e324ef4e062fc4d"
+  },
+  {
+    "file": "human-7.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0007",
+    "sha256": "c6c28e12656aff6cec3484ed10cfc625d17d62f63a065b91ad3c510716e2c7e0"
+  },
+  {
+    "file": "human-8.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0008",
+    "sha256": "01333d888f243ad4dcb166d6a3164c7c1e835bf65f9d92f15a59b63bec6792eb"
+  },
+  {
+    "file": "human-9.wav",
+    "label": "human",
+    "repo": "openslr/librispeech_asr",
+    "id": "6930-75918-0009",
+    "sha256": "0db8cfc26adedbb02e1b9606ae5e24500697fee0a1f4e11fe49db83c3a3c10e6"
+  },
+  {
+    "file": "synthetic-0.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "52d9676857ae7de6_F2",
+    "sha256": "e8ddb35f9846adc445a855549315abfd72b42ecadd3601142f3d184caf38982d"
+  },
+  {
+    "file": "synthetic-1.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "52d9676857ae7de6_M2",
+    "sha256": "fe2566c3f903544c1230890aa91856aacee8521e2ffc3c479673cf54966c972f"
+  },
+  {
+    "file": "synthetic-2.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "666abf730f266f08_F2",
+    "sha256": "d6ae6ccf52803d699a589df5e2c7e6d72b321b83192e39cfe4f6589b6e476e79"
+  },
+  {
+    "file": "synthetic-3.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "666abf730f266f08_M2",
+    "sha256": "e68ddc47a842efbf8db764d400c186cc73fa31dba5064b072a3b19585430650b"
+  },
+  {
+    "file": "synthetic-4.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "963043f226006479_F2",
+    "sha256": "c83b367979d611058504d1339d6f028b01e66e2c14b56dd373238385fc536ad3"
+  },
+  {
+    "file": "synthetic-5.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "963043f226006479_M2",
+    "sha256": "872b36bcbf78f1f3772a27baa88be40177e6d1711daa26fc1df85861ec7b5aed"
+  },
+  {
+    "file": "synthetic-6.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "3481ddaf1cc5e44e_F2",
+    "sha256": "420677ea0300fe9980435a8705ef8d8768a7dde7733d492d5d8674d1138b1a89"
+  },
+  {
+    "file": "synthetic-7.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "3481ddaf1cc5e44e_M2",
+    "sha256": "5ccda03fa9977883e7ef2d8ccd72bb3092d8fd09a2a036df8007549eb05fa78f"
+  },
+  {
+    "file": "synthetic-8.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "2cb77331b2ec260f_F2",
+    "sha256": "09ab6b1664e7267a30d0696c946d7def644e2612ab290ef19fa332c8f6b3be32"
+  },
+  {
+    "file": "synthetic-9.wav",
+    "label": "synthetic",
+    "repo": "ivandirndrio/english-synthetic-speech-corpus",
+    "id": "2cb77331b2ec260f_M2",
+    "sha256": "d24619089d5e830e33f32db21e5998861abd28b4e0e8ac0a01aaf857683eefc5"
+  }
+]
