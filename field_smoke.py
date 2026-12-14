@@ -40,6 +40,7 @@ with sync_playwright() as tool:
         page.keyboard.up('a')
         page.wait_for_timeout(500)
 
+    click('2D missions')
     wait('Play Bengaluru Emergency')
     page.wait_for_timeout(600)
     snap('menu')

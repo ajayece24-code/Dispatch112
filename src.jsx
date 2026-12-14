@@ -5,6 +5,7 @@ const Debrief=React.lazy(()=>import('./Debrief'))
 import {Radio,ArrowRight,Ship,Pause,Play,PhoneIncoming,Cpu,MapPin,Clock,ShieldCheck,BookOpen,MessageCircle,RotateCcw,X,Waves,Check} from 'lucide-react'
 import Map from './Map'
 import Field from './Field'
+const Rescue=React.lazy(()=>import('./Rescue.jsx'))
 import missions from './missions.json'
 import {act,pending,start,stats} from './engine.mjs'
 import './style.css'
@@ -69,6 +70,7 @@ function Analysis({id,device}){
  <p>Experimental · Positive suggests synthetic speech. Human voices can score positive too. A synthetic voice can report a real emergency. Verify the facts.</p></>}</section>
 }
 function App(){
+ const [premium,setPremium]=state(true)
  const [classic,setClassic]=state(false)
  const [device,selectDevice]=state('AUTO')
  const [index,choose]=state(0),[ai,assist]=state(true),[s,update]=state(null),[id,select]=state(1),[panel,show]=state(''),[round,reset]=state(0)
@@ -83,6 +85,7 @@ function App(){
  if(action==='hold')select(list.find(x=>x.id!==c.id)?.id||c.id)
  else if(!list.some(x=>x.id===c.id))select(list[0]?.id)
  }
+ if(premium)return <React.Suspense fallback="Loading Bengaluru…"><Rescue {...{Lab,device,selectDevice,api}} exit={()=>setPremium(false)}/></React.Suspense>
  if(!classic)return <Field {...{device,selectDevice,Lab,Analysis,Audio,api}} classic={()=>setClassic(true)}/>
  return <>
  <header inert={!!panel}><b className="flex items-center gap-2"><Radio/> DISPATCH <em>112</em></b>

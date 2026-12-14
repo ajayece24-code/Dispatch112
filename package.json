@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --test engine.test.mjs drive.test.mjs",
+    "test": "node --test engine.test.mjs drive.test.mjs rescue.test.mjs",
     "build": "vite build",
     "dev": "vite"
   },
@@ -11,6 +11,7 @@
   "author": "",
   "type": "module",
   "dependencies": {
+    "@react-three/fiber": "9.4.0",
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-react": "5.2.0",
     "framer-motion": "12.43.0",
@@ -19,6 +20,7 @@
     "react-dom": "19.3.1",
     "recharts": "3.11.3",
     "tailwindcss": "4.3.5",
+    "three": "0.180.0",
     "vite": "7.3.8"
   },
   "private": true

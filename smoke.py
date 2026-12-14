@@ -21,6 +21,7 @@ with sync_playwright() as p:
     page.goto(url)
     def click(name):
         page.get_by_role('button',name=name).first.click()
+    click('2D missions')
     click('Classic Dispatcher Mode')
     if os.getenv('CHECK_MIXED')=='1':
         page.get_by_text('7 human / 7 synthetic voices').wait_for()
@@ -40,6 +41,7 @@ with sync_playwright() as p:
             page.get_by_text('Shift debrief').wait_for()
             click('Main menu')
         page.reload()
+        click('2D missions')
         click('Classic Dispatcher Mode')
     page.screenshot(path='test-menu.png')
     click('How to play')

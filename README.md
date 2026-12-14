@@ -1,4 +1,10 @@
-# Dispatch 112 • Bengaluru Emergency
+# Dispatch 112 • Monsoon Rescue
+
+On premium-3d-gameplay, open the local game on a desktop with WebGL 2 enabled. Choose Start mission to play The Yellow Sheet. The radio uses existing call 03. Press V to verify and R to respond. Use WASD, Space to brake, F to exit and E to interact. Drag to look around and use the wheel to adjust camera distance. The [mission guide](MONSOON.md) includes a rehearsal route and machine checks.
+
+Choose 2D missions & classic dispatcher for the previous two games. For a direct fallback on a device with WebGL issues, use the 2D button. The 3D runtime is lazy-loaded. Keep the verified fallback branches intact.
+
+## Bengaluru Emergency • 2D
 
 Drive a rescue van, investigate a bus hoax and reach stranded callers. Choose Classic Dispatcher Mode to play the preserved Hoax Hour strategy game. A fictional Bengaluru flood exercise for Game for Good 2026, Track 3. Compare caller evidence against a real speech anti-spoofing model. The initial pack is entirely synthetic. See [recordings](RECORDINGS.md) to import seven consented human takes and [evaluation](EVALUATION.md) for measured limitations.
 
@@ -11,7 +17,7 @@ Use Intel Windows, PowerShell 7, Python 3.14 with the py launcher, Node 24 with 
 .\start.ps1
 ```
 
-Open http://127.0.0.1:5112 and choose How to play. Stop the server with Ctrl+C. After setup the game runs locally without remote inference. For development leave the backend running and use npm.cmd run dev in a second terminal. Rebuild after changing audio so the API and Vite use identical files.
+Open http://127.0.0.1:5112 and select Start mission. Stop the server with Ctrl+C. After setup the game runs locally without remote inference. For development leave the backend running and use npm.cmd run dev in a second terminal. Rebuild after changing audio so the API and Vite use identical files.
 
 ## Field missions
 

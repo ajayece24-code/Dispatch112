@@ -1,5 +1,7 @@
 # Local and public delivery
 
+For the 3D candidate, use premium-3d-gameplay instead of gameplay-redesign in the Git and Render branch selections below. Keep the prior build available until the new URL passes the checks. The Docker allowlist includes rescue.mjs and the JSX scenes. The 3D mission requires a desktop browser with WebGL 2 and keyboard. After deploying, run premium_smoke.py with DISPATCH_TEST_URL set to the candidate URL in addition to the fallback tests. Never upload local dist or private audio.
+
 Use [Windows setup](README.md) on the Intel demonstration PC. The local server listens only on 127.0.0.1:5112. The separate public build uses Docker and Render. It runs Flask, Waitress, the same UI and CPU detector on the host. No public URL exists until deployment. Host processor and operating system do not establish competition compliance. Use the Windows PC for judging.
 
 ## GitHub publication by repository owner
