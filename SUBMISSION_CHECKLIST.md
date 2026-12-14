@@ -8,8 +8,8 @@ CMR Institute of Technology • Humanity XP, Open Innovation. Deadline supplied 
 - [x] Intel CPU and UHD GPU measurements
 - [x] External sample and ASVspoof LA audit with limitations
 - [x] Import workflow, synthetic backups and consent instructions
-- [ ] Record, review and import seven human performances per RECORDINGS.md
-- [ ] Confirm seven human and seven synthetic recordings, then rerun evaluation
+- [x] Import and verify playback of seven operator-confirmed human recordings
+- [x] Confirm seven human and seven synthetic recordings, then rerun evaluation
 - [ ] Review repository visibility and voice rights, publish authorized branch
 - [ ] Deploy and verify public URL per DEPLOYMENT.md
 - [ ] Confirm contest rules for hosted access and synthetic fallback

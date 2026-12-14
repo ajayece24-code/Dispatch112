@@ -16,7 +16,7 @@ Open record.html directly in Microsoft Edge on the laptop. Select a call, confir
 
 ## Windows workflow
 
-All seven takes are pending. The game initially has zero human voices. The roles above describe fictional characters. Choose real volunteers performing their own voices. Get permission for local demonstration and separate permission for any publication. Keep consent records private. Never call an emergency number. Use Windows Sound Recorder offline and listen back to each take. Speak clearly for 1–30 seconds with little leading silence. The detector considers only the first 4.04 seconds. Read the line verbatim. For 3 and 9 use a little background hiss if desired.
+The private Windows installation has all seven imported takes. Fresh installs and the public Docker build start with synthetic voices. The roles above describe fictional characters. Choose real volunteers performing their own voices. Get permission for local demonstration and separate permission for any publication. Keep consent records private. Never call an emergency number. Use Windows Sound Recorder offline and listen back to each take. Speak clearly for 1–30 seconds with little leading silence. The detector considers only the first 4.04 seconds. Read the line verbatim. For 3 and 9 use a little background hiss if desired.
 
 After setup use File Explorer to copy each take to private/recordings. Show extensions. Keep the number and the true extension, for example 4.m4a. WAV, M4A, MP3, FLAC, WebM and OGG are supported. Only one file per number. The seven selected IDs include both human hoaxes. Calls 5 and 10 stay synthetic assistive reports of genuine emergencies. Call 14 remains a synthetic portrayal of a human role.
 

@@ -18,6 +18,8 @@ From the project root after setup run the following in PowerShell. The datasets 
 - [ONNX distribution](https://huggingface.co/SpeechAntiSpoofingBenchmarks/AASIST) expects mono 16 kHz raw float32. FFmpeg downmixes imports, resamples and writes PCM16. The reader validates format, divides signed samples by 32768, takes the first 64600 samples or repeats a shorter waveform and crops. Shape is [1,64600]. This mirrors SoundFile PCM16 scaling and upstream evaluation padding. No peak or per-clip standardization. Tests cover short and long inputs and stereo conversion. ONNX Runtime and OpenVINO were compared directly. Original PyTorch weights were not independently re-exported.
 - The [ASVspoof2019 LA evaluation package](https://huggingface.co/datasets/SpeechAntiSpoofingBenchmarks/ASVspoof2019_LA) credits the [ASVspoof 2019 challenge](https://www.asvspoof.org/index2019.html) and lists ODC-By. Its dataset label indices are reversed relative to the network. The audit reads class names before mapping. No audio is redistributed.
 
+For the separate 14-call mixed Windows evaluation, see [demo results](EVALUATION.md). The LA benchmark below is unchanged.
+
 ## Fixed-threshold results
 
 Positive means spoof. Matrix order TN, FP, FN, TP. The original sample has ten readings from one speaker and ten synthetic clips from two voices. The separate LA sample uses test rows 0–99 in published order, selected before scoring.

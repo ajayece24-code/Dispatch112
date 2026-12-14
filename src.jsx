@@ -38,7 +38,7 @@ function Lab({device,selectDevice}){
  <details><summary>Recorded Windows results · i5-12450H</summary>
  <p>Call 01 / median and p95 in ms, three-runtime run</p>
  <p>ONNX CPU 103.63 / 145.28<br/>OpenVINO CPU 162.59 / 189.22<br/>OpenVINO UHD GPU 56.18 / 57.76</p>
- <p>External sample · 8/20 correct. ASVspoof LA subset · 95/100 correct, 86 spoofs. Small samples, different domains. Always check context.</p></details>
+ <p>Private Windows demo · 8/14 correct. Six of seven human voices flagged as synthetic. External sample · 8/20 correct. ASVspoof LA subset · 95/100 correct, 86 spoofs. Small samples, different domains. Always check context.</p></details>
  <button onClick={async()=>{set('busy');try{set(await api('lab?device='+device,'POST'))}catch{set('error')}}} disabled={data==='busy'}>Run benchmark <Cpu/></button>
  {data==='busy'?<p>Benchmarking…</p>:data==='error'?<p>Benchmark unavailable. Check the local API and model.</p>:data&&<><p>{data.environment} · {data.cpu} · Detected {data.devices.join(', ')}</p><h3>OpenVINO {data.device.join()} {data.openvino.toFixed(2)} / {data.openvinoP95.toFixed(2)} ms</h3><h3>ONNX Runtime {data.baseline.toFixed(2)} / {data.baselineP95.toFixed(2)} ms</h3><p>Maximum logit difference over 14 clips · {data.openvinoDelta.toExponential(2)}</p></>}</>
 }
@@ -65,7 +65,7 @@ function Analysis({id,device}){
  {d===null?'Analyzing waveform…':!d?'AI offline · use caller evidence':<>
  <h3>Spoof margin <strong>{d.margin>0?'+':''}{d.margin}</strong></h3>
  <small>{d.environment} · {d.device.join()} · {d.ms} ms inference · {d.prep} ms prep</small>
- <p>Experimental · Positive leans synthetic. Uncalibrated. Verify the incident separately, including assistive calls.</p></>}</section>
+ <p>Experimental · Positive suggests synthetic speech. Human voices can score positive too. A synthetic voice can report a real emergency. Verify the facts.</p></>}</section>
 }
 function App(){
  const [device,selectDevice]=state('AUTO')

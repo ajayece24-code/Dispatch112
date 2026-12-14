@@ -21,6 +21,24 @@ with sync_playwright() as p:
     page.goto(url)
     def click(name):
         page.get_by_role('button',name=name).first.click()
+    if os.getenv('CHECK_MIXED')=='1':
+        page.get_by_text('7 human / 7 synthetic voices').wait_for()
+        for mission,ids in [('First Response',range(1,4)),('False Alarm',range(4,8)),('Hoax Hour',range(8,15))]:
+            click(mission)
+            click('Start shift')
+            for i in ids:
+                player=page.locator(f'audio[src="/audio/{i}.wav"]')
+                player.wait_for(state='attached')
+                if i in (1,3,4,7,9,11,12):
+                    player.evaluate('a=>a.playbackRate=3')
+                    click('Play or pause')
+                    page.wait_for_function("document.querySelector('audio').ended",timeout=15000)
+                    assert player.evaluate('a=>!a.error && a.duration>0')
+                    print('Played through',i,flush=True)
+                click('Dismiss')
+            page.get_by_text('Shift debrief').wait_for()
+            click('Main menu')
+        page.reload()
     page.screenshot(path='test-menu.png')
     click('How to play')
     click('Understood')

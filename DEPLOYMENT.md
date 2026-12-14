@@ -9,7 +9,7 @@ Sign in to GitHub and create an empty repository named Dispatch112 without initi
 ```powershell
 git switch competition-final
 git status --short
-git ls-files | Select-String 'private/|\.wav$|\.env$|sources.json'
+git ls-files | Select-String '^(private|dist|public/audio)/|\.(wav|webm|mp3|m4a|flac|ogg)$|\.env$|sources\.json$'
 $owner = Read-Host 'GitHub owner'
 git remote add origin "https://github.com/$owner/Dispatch112.git"
 git push -u origin competition-final
@@ -30,9 +30,11 @@ Invoke-RestMethod "$url/health"
 Invoke-RestMethod "$url/api/status"
 Invoke-RestMethod "$url/api/analyze/5"
 Invoke-RestMethod "$url/api/lab" -Method Post
+Remove-Item Env:CHECK_MIXED -ErrorAction SilentlyContinue
+$env:EXPECT_DEVICE = 'CPU'
 $env:DISPATCH_TEST_URL = $url
 .\.venv\Scripts\python.exe smoke.py
-Remove-Item Env:DISPATCH_TEST_URL
+Remove-Item Env:DISPATCH_TEST_URL, Env:EXPECT_DEVICE
 ```
 
 Require ready=true, numeric margins, visible server CPU, successful playback and all shifts passing. Check /app.py, /aasist.onnx and /private/external/labels.json return 404. Try the public URL signed out from a second network. Do not submit until verified. Docker was unavailable on the development PC. The Docker build and cloud runtime still need testing.
