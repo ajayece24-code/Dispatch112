@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Dispatch 112 • Private voice booth</title>
+<style>
+body{max-width:640px;margin:8vh auto;background:#081726;color:#e9f7fa;font:17px/1.5 Segoe UI,sans-serif;padding:20px}
+button,select,a{display:inline-block;background:#70e2e5;color:#07101a;border:0;border-radius:6px;padding:12px;margin:8px 4px;font:inherit}
+button:disabled{opacity:.45}audio,label{display:block;margin:20px 0}blockquote{margin:24px 0;font-size:25px}small{color:#9fd9f4}[hidden]{display:none}
+</style>
+<h1>Dispatch 112 · Private voice booth</h1>
+<p>Record only your own voice with permission. This local file has no network access. Changing calls or recording again discards the unsaved take.</p>
+<select id="calls" aria-label="Call number"></select>
+<small id="styleHint"></small><blockquote id="line"></blockquote>
+<label><input id="consent" type="checkbox"> I consent to recording my own human voice for the local game. I understand this does not authorize publication.</label>
+<button id="start" disabled>Record</button><button id="stop" disabled>Stop</button>
+<p id="notice" role="status">Open this local file in Edge. Allow microphone access when prompted.</p>
+<audio id="player" controls></audio>
+<a id="save" hidden>Save take</a>
+<p>Listen before saving. Move each numbered WebM into <code>private/recordings</code>. Keep one file per call. Follow RECORDINGS.md to import and convert.</p>
+<script>
+const el=id=>document.getElementById(id)
+const lines=[
+ [1,"The water is up to the bus windows. Three of us are on the roof.","Breathless, steady"],
+ [3,"Hello? The stairs are gone. My sister and I are stuck upstairs.","Hesitant, broken pauses"],
+ [4,"Send every boat. A whole school bus went under.","Insistent, rushed"],
+ [7,"The clinic generator is out. Four patients are stranded.","Clear, controlled urgency"],
+ [9,"Can you hear me? Three of us in a van. It is starting to float.","Anxious, short breaths"],
+ [11,"There is a family trapped on the stadium lights. Hurry!","Dramatic, impatient"],
+ [12,"Five of us on the warehouse roof. The wall is cracking.","Low, tense, precise"]
+]
+const menu=el('calls'), start=el('start'), stop=el('stop'), consent=el('consent'), player=el('player'), save=el('save')
+for(const [id] of lines)menu.add(new Option('Call '+id,id))
+let recorder, stream, timer
+const say=text=>el('notice').textContent=text
+function clearTake(){
+ player.pause()
+ if(player.src)URL.revokeObjectURL(player.src)
+ player.removeAttribute('src')
+ save.hidden=true
+ save.removeAttribute('href')
+}
+function select(){
+ clearTake()
+ const [id,line,hint]=lines[menu.selectedIndex]
+ el('line').textContent=line
+ el('styleHint').textContent=hint
+ consent.checked=false
+ start.disabled=true
+ start.textContent='Record'
+ say('Speak clearly for 1–30 seconds.')
+}
+menu.onchange=select
+consent.onchange=()=>{start.disabled=!consent.checked;if(!consent.checked)clearTake()}
+function finish(){
+ clearTimeout(timer)
+ stream?.getTracks().forEach(t=>t.stop())
+ menu.disabled=consent.disabled=start.disabled=false
+ stop.disabled=true
+ start.textContent='Re-record'
+}
+start.onclick=async()=>{
+ clearTake()
+ start.disabled=consent.disabled=menu.disabled=true
+ try{
+  if(location.protocol!=='file:')throw Error('Open the local HTML file directly.')
+  stream=await navigator.mediaDevices.getUserMedia({audio:true})
+  recorder=new MediaRecorder(stream,{mimeType:'audio/webm;codecs=opus'})
+  const chunks=[]
+  recorder.ondataavailable=e=>chunks.push(e.data)
+  recorder.onstop=async()=>{
+   clearTimeout(timer)
+   stream.getTracks().forEach(t=>t.stop())
+   stop.disabled=true
+   let ctx
+   try{
+    const blob=new Blob(chunks,{type:'audio/webm'})
+    ctx=new AudioContext()
+    const audio=await ctx.decodeAudioData(await blob.arrayBuffer())
+    const pcm=audio.getChannelData(0)
+    const rms=Math.sqrt(pcm.reduce((n,x)=>n+x*x,0)/pcm.length)
+    if(audio.duration<1||audio.duration>30||rms<.001)throw Error('Too short, too long or too quiet. Try again.')
+    player.src=URL.createObjectURL(blob)
+    save.href=player.src
+    save.download=menu.value+'.webm'
+    save.textContent='Save '+save.download
+    save.hidden=false
+    say(audio.duration.toFixed(1)+' seconds. Listen for clarity and correct wording.')
+   }catch(e){say(e.message)}finally{ctx?.close();finish()}
+  }
+  recorder.start()
+  stop.disabled=false
+  say('Recording… stops automatically after 29 seconds.')
+  timer=setTimeout(()=>stop.click(),29000)
+ }catch(e){finish();say(e.message)}
+}
+stop.onclick=()=>{if(recorder?.state==='recording')recorder.stop()}
+select()
+</script></html>

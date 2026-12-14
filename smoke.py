@@ -1,13 +1,14 @@
 from playwright.sync_api import sync_playwright
 from threading import Thread
 from werkzeug.serving import make_server
-from app import app
+
 import logging
 import os
 
 logging.getLogger('werkzeug').setLevel(logging.ERROR)
 url = os.environ.get('DISPATCH_TEST_URL')
 if not url:
+    from app import app
     server = make_server('127.0.0.1', 0, app, threaded=True)
     Thread(target=server.serve_forever,daemon=True).start()
     url = f'http://127.0.0.1:{server.server_port}'
@@ -24,13 +25,20 @@ with sync_playwright() as p:
     click('How to play')
     click('Understood')
     click('Intel Lab')
+    expected=os.getenv('EXPECT_DEVICE')
+    if expected:
+        page.get_by_role('button', name=expected, exact=True).click(timeout=120000)
     click('Run benchmark')
-    page.get_by_text('ONNX Runtime').wait_for(timeout=30000)
+    page.get_by_text('ONNX Runtime').wait_for(timeout=95000)
+    if expected:
+        page.get_by_role('heading',name='OpenVINO '+expected).wait_for()
     click('Close')
     for i,name in enumerate(['First Response','False Alarm','Hoax Hour']):
         click(name)
         click('Start shift')
         page.get_by_text('Spoof margin').wait_for()
+        if expected:
+            assert expected in page.locator('.analysis small').inner_text()
         click('Play or pause')
         page.wait_for_function("document.querySelector('audio').currentTime>0.1")
         page.wait_for_selector('.wave i')
@@ -48,6 +56,9 @@ with sync_playwright() as p:
             page.wait_for_selector('.report, .actions')
             if page.locator('.report').count():
                 break
+            if expected:
+                page.get_by_text('Spoof margin').wait_for()
+                assert expected in page.locator('.analysis small').inner_text()
             click('Dismiss')
         page.get_by_text('Shift debrief').wait_for()
         assert page.get_by_text('Recording ·',exact=False).count() in (3,4,7)

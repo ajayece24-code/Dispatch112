@@ -10,11 +10,15 @@ File | Mission and fictional location | Fictional role | Exact dialogue
 11.wav | Hoax Hour / Indiranagar | Human hoax | There is a family trapped on the stadium lights. Hurry!
 12.wav | Hoax Hour / Ulsoor | Human | Five of us on the warehouse roof. The wall is cracking.
 
+## Local recording shortcut
+
+Open record.html directly in Microsoft Edge on the laptop. Select a call, confirm consent and allow microphone use. Record, stop and play back the take. Use Re-record to replace an unsaved take. Save each numbered WebM to private/recordings or move it there from Downloads. ID 1 can be 1.webm instead of 1.wav and similarly for the other calls. The converter produces the numbered WAV files. No upload endpoint is involved. Keep one take per number and follow the import command below. The browser download may leave a copy in Downloads.
+
 ## Windows workflow
 
 All seven takes are pending. The game initially has zero human voices. The roles above describe fictional characters. Choose real volunteers performing their own voices. Get permission for local demonstration and separate permission for any publication. Keep consent records private. Never call an emergency number. Use Windows Sound Recorder offline and listen back to each take. Speak clearly for 1–30 seconds with little leading silence. The detector considers only the first 4.04 seconds. Read the line verbatim. For 3 and 9 use a little background hiss if desired.
 
-After setup use File Explorer to copy each take to private/recordings. Show extensions. Keep the number and the true extension, for example 4.m4a. WAV, M4A, MP3, FLAC and OGG are supported. Only one file per number. The seven selected IDs include both human hoaxes. Calls 5 and 10 stay synthetic assistive reports of genuine emergencies. Call 14 remains a synthetic portrayal of a human role.
+After setup use File Explorer to copy each take to private/recordings. Show extensions. Keep the number and the true extension, for example 4.m4a. WAV, M4A, MP3, FLAC, WebM and OGG are supported. Only one file per number. The seven selected IDs include both human hoaxes. Calls 5 and 10 stay synthetic assistive reports of genuine emergencies. Call 14 remains a synthetic portrayal of a human role.
 
 Run from the project root after personally confirming every submitted take is consented human speech matching its script. Conversion checks format, duration, signal, excessive clipping and duplicates. A converter cannot certify who spoke or validate consent.
 

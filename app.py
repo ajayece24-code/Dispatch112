@@ -3,8 +3,8 @@ import time
 import wave
 from pathlib import Path
 import os
-from threading import Lock
-from flask import Flask, abort
+from threading import Lock, Thread
+from flask import Flask, abort, request
 
 root = Path(__file__).parent
 app = Flask(__name__, static_folder='dist', static_url_path='')
@@ -12,6 +12,8 @@ model = root / 'aasist.onnx'
 lock = Lock()
 devices = []
 runtime = None
+gpu_runtime = None
+gpu_state = 'Unavailable'
 try:
     import numpy as np
     import openvino as ov
@@ -45,9 +47,10 @@ def health():
 
 
 @app.get('/api/status')
-def status():
+def status(selected=None):
+    active = selected if selected is not None else choose_runtime('AUTO')
     return dict(environment=os.getenv('GAME_ENV','Local server'), devices=devices, ready=runtime is not None,
-                device=runtime.get_property('EXECUTION_DEVICES') if runtime else [],
+                gpu=gpu_state, device=active.get_property('EXECUTION_DEVICES') if active is not None else [],
                 cpu=core.get_property('CPU','FULL_DEVICE_NAME') if devices else '')
 
 
@@ -74,8 +77,43 @@ def timed(fn):
     return result, round((time.perf_counter()-start)*1000,3)
 
 
+def choose_runtime(preference):
+    if runtime is not None and gpu_runtime is not None and preference in ('AUTO','GPU'):
+        return gpu_runtime
+    return runtime
+
+
+def verify_gpu():
+    global gpu_runtime, gpu_state
+    try:
+        candidate = core.compile_model(net, 'GPU', {'INFERENCE_PRECISION_HINT':'f32'})
+        if not any(d.startswith('GPU') for d in candidate.get_property('EXECUTION_DEVICES')):
+            raise ValueError('GPU device mismatch')
+        for i in (1,5,12):
+            x = load_audio(i)
+            with lock:
+                ref = runtime([x])[0].copy()
+            for _ in range(3):
+                y = candidate([x])[0]
+                if not np.allclose(y,ref,rtol=0,atol=.001) or y.argmax()!=ref.argmax():
+                    raise ValueError('GPU verification failed')
+        gpu_runtime = candidate
+        gpu_state = 'Verified'
+    except Exception:
+        gpu_state = 'Failed verification'
+        app.logger.exception('GPU unavailable, continuing on CPU')
+
+
+def execute(target,x):
+    y, ms = timed(lambda: target([x])[0].copy())
+    if y.shape != (1,2) or not np.isfinite(y).all():
+        raise ValueError('Invalid logits')
+    return y, ms
+
+
 @app.get('/api/analyze/<int:i>')
 def analyze(i):
+    global gpu_runtime, gpu_state
     if not 1 <= i <= 14:
         abort(404)
     if runtime is None:
@@ -83,11 +121,20 @@ def analyze(i):
     try:
         x, prep = timed(lambda: load_audio(i))
         with lock:
-            y, ms = timed(lambda: runtime([x])[0].copy())
+            active = choose_runtime(request.args.get('device','AUTO'))
+            try:
+                y, ms = execute(active,x)
+            except Exception:
+                if active is runtime:
+                    raise
+                app.logger.exception('GPU inference failed')
+                gpu_runtime, gpu_state = None, 'Failed inference'
+                active = runtime
+                y, ms = execute(active,x)
         margin = float(y[0,0]-y[0,1])
         if not np.isfinite(margin):
             raise ValueError()
-        return dict(**status(), margin=round(margin,3), prep=prep, ms=ms)
+        return dict(**status(active), margin=round(margin,3), prep=prep, ms=ms)
     except Exception:
         app.logger.exception('Analysis failed')
         return {'error':'Audio analysis unavailable'},503
@@ -99,12 +146,18 @@ def lab():
         return {'error':'Model busy or offline'},503
     try:
         from benchmark import benchmark
-        return benchmark()
+        return benchmark(selected=choose_runtime(request.args.get('device','AUTO')))
     except Exception:
         app.logger.exception('Benchmark failed')
         return {'error':'Benchmark unavailable'},503
     finally:
         lock.release()
+
+
+if (runtime is not None and 'GPU' in devices and os.getenv('GAME_DEVICE','AUTO')!='CPU'
+        and 'Intel' in core.get_property('GPU','FULL_DEVICE_NAME')):
+    gpu_state = 'Verifying'
+    Thread(target=verify_gpu,daemon=True).start()
 
 
 if __name__ == '__main__':

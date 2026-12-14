@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=ui /game/dist dist/
 COPY --from=voice /game/public/audio dist/audio/
 COPY app.py benchmark.py aasist.onnx AASIST-LICENSE ./
-ENV GAME_ENV="Hosted server" HOME=/tmp
+ENV GAME_DEVICE=CPU GAME_ENV="Hosted server" HOME=/tmp
 USER 10001
 EXPOSE 10000
 CMD ["sh","-c","exec waitress-serve --listen=0.0.0.0:${PORT:-10000} app:app"]

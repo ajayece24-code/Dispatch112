@@ -13,6 +13,10 @@ Use Intel Windows, PowerShell 7, Python 3.14 with the py launcher, Node 24 with 
 
 Open http://127.0.0.1:5112 and choose How to play. Stop the server with Ctrl+C. After setup the game runs locally without remote inference. For development leave the backend running and use npm.cmd run dev in a second terminal. Rebuild after changing audio so the API and Vite use identical files.
 
+## Competition controls
+
+In Intel Lab, Auto uses CPU while Intel GPU verification runs, then prefers the verified GPU. Select CPU or GPU explicitly for the current browser session. Inspect the device and timing on the call itself. Set $env:GAME_DEVICE='CPU' before startup to disable GPU initialization. See [inference audit](AUDIT.md) for evidence and limitations. Open record.html directly in Edge for the private, local recording workflow.
+
 ## Verify
 
 ```powershell

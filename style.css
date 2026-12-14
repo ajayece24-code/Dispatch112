@@ -25,7 +25,7 @@ h1{font:1000 italic clamp(52px,7.6vw,132px)/.97 "Arial Black","Segoe UI",sans-se
 h1 span{font-size:.79em;letter-spacing:.015em;color:transparent;-webkit-text-stroke:1.6px #e3f1fd}
 p{color:#b6cadb;margin:14px 0;line-height:1.5}
 .intro p{font-size:clamp(16px,1.4vw,22px)}
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:13px 0 22px;max-width:1050px}
+.intro .briefing{font-size:14px;color:#85d8df;margin:0}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:13px 0 22px;max-width:1050px}
 .choices button,aside button{align-items:flex-start;flex-direction:column;padding:20px;background:#0d1b28ed}
 .choices button.selected,aside button.selected{box-shadow:inset 3px 0 var(--ice)}
 .choices label{width:100%;color:#94aec0}

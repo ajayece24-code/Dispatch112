@@ -55,14 +55,14 @@ def prepare(mode, confirmed=False):
                 updates[i] = backup
             elif mode == 'import' and i in TARGETS:
                 files = [p for p in IMPORT.glob(f'{i}.*') if p.suffix.lower() in
-                         ('.wav','.m4a','.mp3','.flac','.ogg')]
+                         ('.wav','.m4a','.mp3','.flac','.ogg','.webm')]
                 if not files:
                     continue
                 if len(files) != 1 or not confirmed:
                     raise ValueError('One take per ID and --confirm-consent required')
                 converted = Path(tmp)/name
                 convert(files[0], converted, True)
-                if digest(converted) in {digest(p) for p in BACKUP.glob('*.wav')}:
+                if digest(files[0]) in {digest(p) for p in BACKUP.glob('*.wav')} or digest(converted) in {digest(p) for p in BACKUP.glob('*.wav')}:
                     raise ValueError('Synthetic backup submitted as human')
                 updates[i] = converted
         if mode == 'import' and not updates:

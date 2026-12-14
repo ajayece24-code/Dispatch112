@@ -1,6 +1,8 @@
 """Positive class is synthetic. Never infer labels from the story."""
 import json
-from pathlib import Path
+import os
+if __name__=='__main__':
+    os.environ['GAME_DEVICE']='CPU'
 import numpy as np
 from app import root, runtime, timed, read_pcm
 from audio_tools import digest

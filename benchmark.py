@@ -3,13 +3,14 @@ import numpy as np
 
 
 
-def benchmark(gpu=False):
+def benchmark(gpu=False, selected=None):
     from app import core, net, devices, runtime, load_audio, timed, model, status
     import onnxruntime as ort
     base = ort.InferenceSession(str(model),providers=['CPUExecutionProvider'])
+    active = runtime if selected is None else selected
     runners = {'baseline':lambda x:base.run(None,{'wav':x})[0],
-               'openvino':lambda x:runtime([x])[0]}
-    data = status()
+               'openvino':lambda x:active([x])[0]}
+    data = status(active)
     if gpu and 'GPU' in devices:
         try:
             igpu = core.compile_model(net,'GPU',{'INFERENCE_PRECISION_HINT':'f32'})
@@ -38,4 +39,6 @@ def benchmark(gpu=False):
 
 
 if __name__=='__main__':
+    import os
+    os.environ['GAME_DEVICE']='CPU'
     print(json.dumps(benchmark(True)))

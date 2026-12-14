@@ -6,7 +6,7 @@ CMR Institute of Technology • Humanity XP, Open Innovation. Deadline supplied 
 - [x] Clean Intel Windows setup, build, engine, audio and API tests
 - [x] Edge gameplay journeys and mobile width
 - [x] Intel CPU and UHD GPU measurements
-- [x] Small external evaluation with limitations
+- [x] External sample and ASVspoof LA audit with limitations
 - [x] Import workflow, synthetic backups and consent instructions
 - [ ] Record, review and import seven human performances per RECORDINGS.md
 - [ ] Confirm seven human and seven synthetic recordings, then rerun evaluation

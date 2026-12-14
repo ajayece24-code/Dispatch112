@@ -11,20 +11,36 @@ import './style.css'
 const pad=n=>String(n).padStart(2,'0')
 const clock=t=>pad(Math.floor(t/60))+':'+pad(t%60)
 async function api(path,method='GET'){
- const r=await fetch('/api/'+path,{method,signal:AbortSignal.timeout(20000)})
+ const r=await fetch('/api/'+path,{method,signal:AbortSignal.timeout(path.startsWith('lab')?90000:20000)})
  const d=await r.json()
  if(!r.ok)throw Error(d.error)
  return d
 }
-function Lab(){
+function Lab({device,selectDevice}){
+ const [info,show]=state(null)
+ useEffect(()=>{
+   let timer
+   async function check(){
+     try{
+       const d=await api('status')
+       show(d)
+       if(d.gpu==='Verifying')timer=setTimeout(check,2000)
+     }catch{show(false)}
+   }
+   check()
+   return ()=>clearTimeout(timer)
+ },[])
  const [data,set]=state(null)
- return <><h2>Intel Performance Lab</h2><p>Call 01 · CPU · 3 warm-ups and 20 interleaved passes each. Median / p95 inference.</p>
+ return <><h2>Intel Performance Lab</h2><p>Gameplay and Lab · GPU {info===false?'offline':info?.gpu||'checking…'}</p>
+ <div className="flex gap-2">{['AUTO','CPU','GPU'].map(d=><button key={d} disabled={data==='busy'||(d==='GPU'&&info?.gpu!=='Verified')} aria-pressed={device===d} className={device===d?'selected':''} onClick={()=>{selectDevice(d);set(null)}}>{d}</button>)}</div>
+ <p>Auto prefers verified Intel graphics. CPU takes over if needed.</p>
+ <p>Call 01 · 3 warm-ups and 20 interleaved passes each. Median / p95 inference.</p>
  <details><summary>Recorded Windows results · i5-12450H</summary>
  <p>Call 01 / median and p95 in ms, three-runtime run</p>
  <p>ONNX CPU 103.63 / 145.28<br/>OpenVINO CPU 162.59 / 189.22<br/>OpenVINO UHD GPU 56.18 / 57.76</p>
- <p>External sample · 4/10 human and 4/10 synthetic correct. Different corpora, limited evidence. Always check context.</p></details>
- <button onClick={async()=>{set('busy');try{set(await api('lab','POST'))}catch{set('error')}}} disabled={data==='busy'}>Run benchmark <Cpu/></button>
- {data==='busy'?<p>Benchmarking…</p>:data==='error'?<p>Benchmark unavailable. Check the local API and model.</p>:data&&<><p>{data.environment} · {data.cpu} · Detected {data.devices.join(', ')}</p><h3>OpenVINO {data.openvino.toFixed(2)} / {data.openvinoP95.toFixed(2)} ms</h3><h3>ONNX Runtime {data.baseline.toFixed(2)} / {data.baselineP95.toFixed(2)} ms</h3><p>Maximum logit difference over 14 clips · {data.openvinoDelta.toExponential(2)}</p></>}</>
+ <p>External sample · 8/20 correct. ASVspoof LA subset · 95/100 correct, 86 spoofs. Small samples, different domains. Always check context.</p></details>
+ <button onClick={async()=>{set('busy');try{set(await api('lab?device='+device,'POST'))}catch{set('error')}}} disabled={data==='busy'}>Run benchmark <Cpu/></button>
+ {data==='busy'?<p>Benchmarking…</p>:data==='error'?<p>Benchmark unavailable. Check the local API and model.</p>:data&&<><p>{data.environment} · {data.cpu} · Detected {data.devices.join(', ')}</p><h3>OpenVINO {data.device.join()} {data.openvino.toFixed(2)} / {data.openvinoP95.toFixed(2)} ms</h3><h3>ONNX Runtime {data.baseline.toFixed(2)} / {data.baselineP95.toFixed(2)} ms</h3><p>Maximum logit difference over 14 clips · {data.openvinoDelta.toExponential(2)}</p></>}</>
 }
 function Audio({id,paused}){
  const ref=useRef(),[bars,set]=state([]),[ratio,seek]=state(0),[playing,toggle]=state(false),[error,fail]=state(false)
@@ -42,16 +58,17 @@ function Audio({id,paused}){
  <button aria-label="Play or pause recording" disabled={error} onClick={()=>playing?ref.current.pause():ref.current.play().catch(()=>fail(true))}>{playing?<Pause/>:<Play/>}</button>
  {error?'Audio unavailable':<div className="wave">{bars.map((v,i)=><i key={i} style={{height:3+v*45,opacity:i/70<=ratio?1:.42}}/>)}</div>}</div>
 }
-function Analysis({id}){
+function Analysis({id,device}){
  const [d,set]=state(null)
- useEffect(()=>{api('analyze/'+id).then(set).catch(()=>set(false))},[])
+ useEffect(()=>{api('analyze/'+id+'?device='+device).then(set).catch(()=>set(false))},[])
  return <section className="analysis"><label><Cpu/> OpenVINO · AASIST</label>
  {d===null?'Analyzing waveform…':!d?'AI offline · use caller evidence':<>
  <h3>Spoof margin <strong>{d.margin>0?'+':''}{d.margin}</strong></h3>
  <small>{d.environment} · {d.device.join()} · {d.ms} ms inference · {d.prep} ms prep</small>
- <p>Positive leans synthetic. Uncalibrated, uncertainty unknown. Voice alone cannot establish need.</p></>}</section>
+ <p>Experimental · Positive leans synthetic. Uncalibrated. Verify the incident separately, including assistive calls.</p></>}</section>
 }
 function App(){
+ const [device,selectDevice]=state('AUTO')
  const [index,choose]=state(0),[ai,assist]=state(true),[s,update]=state(null),[id,select]=state(1),[panel,show]=state(''),[round,reset]=state(0)
  const [sources,saveSources]=state({})
  useEffect(()=>{fetch('/audio/sources.json',{cache:'no-store'}).then(r=>r.json()).then(saveSources).catch(()=>{})},[])
@@ -72,7 +89,7 @@ function App(){
  <motion.div initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} className="intro">
  <label><span className="dot"/> Bengaluru &nbsp; / &nbsp; Flood simulation</label>
  <h1>DISPATCH <em>112</em><br/><span>HOAX HOUR</span></h1>
- <p>Every second counts. Not every voice can be trusted.</p>
+ <p>Every second counts. Not every voice can be trusted.</p><p className="briefing">Flood hoaxes divert scarce boats. Check the evidence. Protect real callers.</p>
  </motion.div>
  <div className="chooser"><label>Select mission</label><div className="choices">{missions.map((x,i)=><button key={i} className={index===i?'selected':''} aria-pressed={index===i} onClick={()=>choose(i)}><label>0{i+1} / {['Training','Intermediate','Expert'][i]} {index===i&&<Check/>}</label><h3>{x.name}</h3><small>{x.calls.length} calls · {x.units} rescue {x.units===1?'unit':'units'}</small></button>)}</div>
  <div className="flex items-center gap-3 flex-wrap"><button className="primary" onClick={()=>begin(ai)}>Start shift <ArrowRight/></button><button onClick={()=>assist(!ai)}><Cpu/> AI assistance {ai?'on':'off'}</button><small>Fictional exercise · {Object.keys(sources).length===14 ? human+' human / '+(14-human)+' synthetic voices' : 'Voice sources pending'}</small></div></div>
@@ -90,14 +107,14 @@ function App(){
  <Audio id={c.id} paused={!!panel}/><small>Fictional caller · Voice source revealed at debrief</small>
  <blockquote>“{c.line}”</blockquote>
  {c.ask&&<p>Caller — {c.detail}</p>}{c.verify&&<p>Field report — {c.report}</p>}
- {ai&&<Analysis id={c.id}/>}</motion.div>
+ {ai&&<Analysis id={c.id} device={device}/>}</motion.div>
  <div className="actions">
  <button className="primary" disabled={s.fleet.every(t=>t>s.time)} onClick={()=>move('dispatch')}><Ship/> Dispatch unit · 10s</button>
  <button disabled={c.ask} onClick={()=>move('ask')}><MessageCircle/> Ask · 10s</button><button disabled={c.verify} onClick={()=>move('verify')}><ShieldCheck/> Verify · 20s</button>
  <button onClick={()=>move('hold')}>Hold · 10s</button><button onClick={()=>move('dismiss')}>Dismiss · 10s</button></div></section>
  </main>}
  {panel&&<div className="overlay"><div className="dialog" role="dialog" aria-modal="true" aria-label={panel} onKeyDown={e=>{if(e.key==="Escape")show("")}}><button autoFocus className="float-right" aria-label="Close" onClick={()=>show('')}><X/></button>
- {panel==='Lab'?<Lab/>:panel==='Pause'?<><h2>Shift paused</h2><button onClick={()=>show('')}>Resume</button><button onClick={()=>begin(ai)}>Restart</button><button onClick={()=>{show('');update(null)}}>Main menu</button></>:<><h2>How to play</h2><p>Select a numbered call on the map or in the queue. Listen, read and decide before its window closes. Only actions advance time.</p><p>Ask for details or verify with a field team. Hold to rotate calls. Dispatch commits a boat for 50 seconds. Dismiss closes the case permanently.</p><p>Voice sources appear in the debrief. Each decision costs the time shown. The model hears the recording, never the story. An assistive voice may represent real danger.</p><p>+100 per life, +25 per correct dismissal, +15 per verified correct decision. Lose 100 per missed emergency or 50 per wasted trip.</p><button onClick={()=>show('')}>Understood</button></>}</div></div>}
+ {panel==='Lab'?<Lab {...{device,selectDevice}}/>:panel==='Pause'?<><h2>Shift paused</h2><button onClick={()=>show('')}>Resume</button><button onClick={()=>begin(ai)}>Restart</button><button onClick={()=>{show('');update(null)}}>Main menu</button></>:<><h2>How to play</h2><p>Select a numbered call on the map or in the queue. Listen, read and decide before its window closes. Only actions advance time.</p><p>Ask for details or verify with a field team. Hold to rotate calls. Dispatch commits a boat for 50 seconds. Dismiss closes the case permanently.</p><p>Voice sources appear in the debrief. Each decision costs the time shown. The model hears the recording, never the story. An assistive voice may represent real danger.</p><p>+100 per life, +25 per correct dismissal, +15 per verified correct decision. Lose 100 per missed emergency or 50 per wasted trip.</p><button onClick={()=>show('')}>Understood</button></>}</div></div>}
  </>
 }
 createRoot(document.getElementById('root')).render(<App/>)

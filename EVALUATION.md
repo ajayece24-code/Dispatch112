@@ -16,6 +16,8 @@ The positive class is synthetic, defined by spoof logit minus bona fide logit ab
 
 Confusion matrix rows are actual human and synthetic. Columns are predicted human and synthetic. The demo has no human negatives. Its precision and accuracy cannot establish discrimination. Rerun after importing real voices.
 
+See [the audit](AUDIT.md) for the separate 100-clip ASVspoof LA result and source verification.
+
 ## External sample and limits
 
 Rows 0–9 from each test split via Hugging Face datasets-server, converted to mono 16 kHz PCM16. See evaluation-samples.json for IDs and converted hashes. Source excerpts remain private. Both datasets list [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

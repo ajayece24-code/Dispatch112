@@ -9,6 +9,7 @@ public/audio/sources.json
 *.mp3
 *.flac
 *.ogg
+*.webm
 *.pem
 *.key
 __pycache__/
