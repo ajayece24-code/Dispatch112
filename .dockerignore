@@ -5,6 +5,7 @@
 !*.jsx
 !vite.config.js
 !engine.mjs
+!drive.mjs
 !style.css
 !index.html
 !missions.json

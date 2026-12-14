@@ -1,5 +1,9 @@
 # Architecture
 
+Field.jsx runs the primary Canvas game with a following camera, browser keyboard and touch input, Web Audio effects, and scene transitions. City.jsx generates the streetscape locally and draws dynamic traffic, signals, weather and markers. drive.mjs handles steering, street bounds, traffic contact, route selection and arrival checks. Field mode reads calls 1, 4 and 5 from the original mission JSON and uses the existing audio player, device preference and analysis endpoint. No field recording or gameplay data is sent to third parties.
+
+## Classic Dispatcher Mode
+
 React and Framer Motion render the shift in src.jsx. Tailwind and style.css handle layout. Map.jsx draws schematic roads, selectable incidents and a widening flood zone. Debrief.jsx loads Recharts only on completion.
 
 missions.json contains authored events and story outcomes. engine.mjs copies state before valid actions, allocates the first free boat, advances the clock, expires open calls and skips idle intervals. No wall-clock or classifier input affects the transition. The client bundle exposes story answers, suitable for local play only. The browser retains the last summary for each mission and assistance setting in local storage.

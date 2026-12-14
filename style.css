@@ -86,3 +86,64 @@ progress.urgent{accent-color:var(--red)}
 .event{color:#7ee5bb;font-size:14px;max-width:230px}
 :focus-visible{outline:3px solid #ffbe62;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.field{position:fixed;inset:0;overflow:hidden;background:#132435;isolation:isolate;color:#f3f7ff}
+.field canvas{width:100%;height:100%;display:block;position:absolute;inset:0;z-index:-1}
+.cover{height:100%;padding:7vh 7vw;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;background:linear-gradient(90deg,#030d18 1%,#051423ef 27%,#06172fac 46%,transparent 75%),linear-gradient(0deg,#0611219e,transparent 44%)}
+.cover h1{font-size:clamp(48px,7.1vw,125px);letter-spacing:-.06em;line-height:.93;margin:28px 0 20px;text-shadow:0 6px 0 #09182b}
+.cover h1 em{color:#ffbb45}
+.cover p{margin:2px 0;font-size:18px;max-width:460px;color:#d1deea}
+.cover p:first-of-type{font-weight:700;color:white}
+.field button{background:#122335ed;color:#eaf6fa;min-height:42px}
+.field button:hover{border-color:#79e7ea;background:#204259}
+.field .launch{background:#ffbb45;color:#091726;border:0;font-weight:800;padding:15px 21px;font-size:16px}
+.field .launch:hover{background:#ffd683}
+.cover .launch{margin:28px 0 16px;min-width:min(390px,100%);justify-content:space-between}
+.options{display:flex;flex-wrap:wrap;gap:5px;max-width:480px}
+.options button{border:0;background:#08162599}
+.veil{position:absolute;inset:0;display:grid;place-items:center;background:#030e1b99;backdrop-filter:blur(3px);padding:14px;overflow:auto}
+.sheet{width:min(100%,535px);background:#081726fa;border:1px solid #486176;border-radius:13px;padding:24px;box-shadow:0 22px 65px #05101eb3}
+.sheet h2{font-size:27px}
+.sheet>button{margin:9px 0}
+.sheet p{margin:10px 0;font-size:15px}
+.sheet blockquote{margin:8px 0 14px}
+.sheet .mission{display:grid;width:100%;justify-content:start;text-align:left;border-left:3px solid #ffbb45}
+.sheet .mission b{font-size:17px}
+.sheet h3{margin-top:13px}
+.keyrow{display:flex;align-items:center;gap:12px;font-size:14px;margin:6px 0}
+.field kbd{background:#264157;border:1px solid #476177;padding:2px 7px;border-radius:4px;min-width:56px;text-align:center;font-size:12px;color:#effbff}
+.prediction{padding:12px 14px;border-left:3px solid #ecad47;background:#122436}
+.prediction b{display:block;margin-top:5px;color:#ffcd73}
+.prediction p{font-size:14px;margin:4px 0}
+.prediction summary{font:13px Consolas,monospace;cursor:pointer;color:#91dbe5}
+.sheet .evidence{color:#8cf5cc}
+.evidence svg{display:inline}
+.dispatch,.dash,.prompt,.touch{position:absolute;background:#071521ed;border:1px solid #5b799488;border-radius:10px;padding:14px 18px;box-shadow:0 6px 25px #030f1b55}
+.dispatch{top:20px;left:20px;display:grid;gap:5px;border-left:4px solid #ffbb45}
+.dispatch b{font-size:19px}
+.dispatch div{font-size:14px}
+.dispatch strong{font:700 19px Consolas,monospace}
+.dispatch .danger{color:#ff7164}
+.dash{display:flex;gap:5px;align-items:center;left:20px;bottom:20px;padding:6px}
+.dash b{padding:0 14px;min-width:96px}
+.dash button,.touch button{padding:7px 10px;border:0}
+.dash kbd,.touch kbd{min-width:auto}
+.prompt{bottom:92px;left:50%;transform:translateX(-50%);font-weight:700;color:#ffda8a;max-width:95vw;width:max-content;text-align:center}
+.crash{position:absolute;inset:0;box-shadow:inset 0 0 65px #ff413eaa;pointer-events:none}
+.touch{display:none}
+@media(pointer:coarse),(max-width:760px){
+.touch{display:flex;gap:5px;bottom:6px;left:50%;transform:translateX(-50%);padding:6px;touch-action:none;user-select:none}
+.touch button{min-width:40px}
+.dash{left:5px;bottom:70px;padding:2px;gap:2px}
+.dash button{padding:5px;font-size:12px}
+.dash b{min-width:0;padding:0 4px;font-size:12px}
+.dash kbd{display:none}
+.prompt{bottom:130px;font-size:12px;padding:8px}
+.dispatch{left:6px;top:8px;padding:9px;max-width:58%}
+.dispatch b{font-size:14px}
+.dispatch div,.dispatch small{font-size:11px}
+.cover{background:#071425ae}
+.cover h1{font-size:12vw}
+.cover p{font-size:15px}
+.sheet{padding:14px}
+}

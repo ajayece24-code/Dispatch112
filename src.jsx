@@ -4,6 +4,7 @@ import {motion} from 'framer-motion'
 const Debrief=React.lazy(()=>import('./Debrief'))
 import {Radio,ArrowRight,Ship,Pause,Play,PhoneIncoming,Cpu,MapPin,Clock,ShieldCheck,BookOpen,MessageCircle,RotateCcw,X,Waves,Check} from 'lucide-react'
 import Map from './Map'
+import Field from './Field'
 import missions from './missions.json'
 import {act,pending,start,stats} from './engine.mjs'
 import './style.css'
@@ -68,6 +69,7 @@ function Analysis({id,device}){
  <p>Experimental · Positive suggests synthetic speech. Human voices can score positive too. A synthetic voice can report a real emergency. Verify the facts.</p></>}</section>
 }
 function App(){
+ const [classic,setClassic]=state(false)
  const [device,selectDevice]=state('AUTO')
  const [index,choose]=state(0),[ai,assist]=state(true),[s,update]=state(null),[id,select]=state(1),[panel,show]=state(''),[round,reset]=state(0)
  const [sources,saveSources]=state({})
@@ -81,9 +83,10 @@ function App(){
  if(action==='hold')select(list.find(x=>x.id!==c.id)?.id||c.id)
  else if(!list.some(x=>x.id===c.id))select(list[0]?.id)
  }
+ if(!classic)return <Field {...{device,selectDevice,Lab,Analysis,Audio,api}} classic={()=>setClassic(true)}/>
  return <>
  <header inert={!!panel}><b className="flex items-center gap-2"><Radio/> DISPATCH <em>112</em></b>
- {s?<><label>{m.name}</label><span><Clock/> {clock(s.time)} · {a.score} PTS</span><button onClick={()=>c?show('Pause'):update(null)}>{c?<><Pause/> Pause shift</>:'Main menu'}</button></>:<><button onClick={()=>show('Guide')}><BookOpen/> How to play</button><button onClick={()=>show('Lab')}><Cpu/> Intel Lab</button></>}</header>
+ {s?<><label>{m.name}</label><span><Clock/> {clock(s.time)} · {a.score} PTS</span><button onClick={()=>c?show('Pause'):update(null)}>{c?<><Pause/> Pause shift</>:'Main menu'}</button></>:<><button onClick={()=>setClassic(false)}>Field mode</button><button onClick={()=>show('Guide')}><BookOpen/> How to play</button><button onClick={()=>show('Lab')}><Cpu/> Intel Lab</button></>}</header>
  {!s?<main className="menu" inert={!!panel}>
  <div className="art"><Map hero calls={[m.calls[0],m.calls[1]]} active={m.calls[0].id}/></div>
  <motion.div initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} className="intro">
