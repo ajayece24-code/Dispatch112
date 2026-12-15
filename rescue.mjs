@@ -8,11 +8,13 @@ export const blocks=[{x:-4.6,s:57,w:4.8},{x:1.2,s:108,w:4.4}]
 export const water=[{x:4,s:79,rx:3.2,rs:11},{x:-4.7,s:134,rx:3,rs:10},{x:0,s:171,rx:5.4,rs:5}]
 export const wet=(x,s)=>water.some(b=>((x-b.x)/b.rx)**2+((s-b.s)/b.rs)**2<1)
 export function traffic(t){
+ const bypass=s=>Math.max(0,1-Math.abs(s-57)/18)
+ const auto=18+t*5.6,bike=30+t*9
  return [
-  {kind:'auto',x:-3.8,s:18+t*5.6,len:2.7},
+  {kind:'auto',x:-3.8+4.5*bypass(auto),s:auto,len:2.7},
   {kind:'bus',x:5.25,s:193-(t*10+55)%220,len:9},
   {kind:'car',x:4.7,s:193-(t*13+130)%220,len:4},
-  {kind:'scooter',x:-5.6,s:30+t*9,len:1.9}
+  {kind:'scooter',x:-5.6+6.3*bypass(bike),s:bike,len:1.9}
  ]
 }
 export function fresh(){
@@ -38,39 +40,42 @@ export function advance(p,dt,keys){
  const f=Number(keys.has('w'))-Number(keys.has('s')),r=Number(keys.has('d'))-Number(keys.has('a'))
  if(p.phase==='drive'){
   const speed=keys.has(' ')?0:f>0?(p.wet?7:18):f<0?-6:0
-  p.v+=(speed-p.v)*(1-Math.exp(-dt*(keys.has(' ')?11:f?1.65:2.6)))
-  p.yaw+=(-r*.48-p.yaw)*(1-Math.exp(-9*dt))
+  const brake=keys.has(' ')||p.v*f<0
+  const change=clamp(speed-p.v,-dt*(brake?31:16),dt*(brake?25:9))
+  p.v+=change
+  const steer=.5-.16*Math.min(1,Math.abs(p.v)/18)
+  p.yaw+=(-r*steer-p.yaw)*(1-Math.exp(-(r?8:12)*dt))
   const s=p.s+Math.cos(p.yaw)*p.v*dt
-  const x=p.x-Math.sin(p.yaw)*(Math.abs(p.v)+1.9)*dt
+  const x=p.x-Math.sin(p.yaw)*Math.abs(p.v)*dt
   if(s>169||s< -3){p.v=0;notice(p,s>169?'Road closed · S to reverse':'Drive forward with W');return}
-  if(Math.abs(x)>6.05){
-   if(Math.abs(p.v)>8)bump(p,'Kerb strike')
-   p.x=clamp(x,-6.05,6.05)
-  }else p.x=x
+  const nx=clamp(x,-6.05,6.05)
   for(const b of blocks){
-   if(Math.abs(x-b.x)<b.w/2+1&&Math.abs(s-b.s)<3){
+   if(Math.abs(nx-b.x)<b.w/2+1&&Math.abs(s-b.s)<3){
     if(Math.abs(p.v)>3)bump(p,'Barrier hit')
     else{p.v=0;notice(p,'Blocked · reverse and steer around',1)}
     return
    }
   }
   for(const b of traffic(p.t)){
-   if(!p.impact&&Math.abs(x-b.x)<(b.kind==='scooter'?1.35:1.97)&&Math.abs(s-b.s)<2.3+b.len/2){
+   if(b.s<151&&b.s> -12&&!p.impact&&Math.abs(nx-b.x)<(b.kind==='scooter'?1.35:1.97)&&Math.abs(s-b.s)<2.3+b.len/2){
     bump(p,'Traffic collision');return
    }
   }
+  if(Math.abs(x)>6.05&&Math.abs(p.v)>8)bump(p,'Kerb strike')
+  p.x=nx
   p.s=s
  }else if(p.phase==='descend'){
   p.hold+=dt
   if(p.hold>=4){p.phase='escort';p.hold=0;notice(p,'Both safe on the ground · lead them to the clinic')}
  }else{
-  const step=(p.wet?1.8:p.phase==='escort'?3.6:5.2)*dt/(Math.hypot(f,r)||1)
+  const running=p.phase!=='escort'&&!p.wet
+  p.v=f||r?p.v+((p.wet?1.8:running?5.2:3.6)-p.v)*(1-Math.exp(-20*dt)):0
+  const step=p.v*dt/(Math.hypot(f,r)||1)
   const x=clamp(p.x+r*step,-9.4,9.4),s=clamp(p.s+f*step,144,191)
   const solid=(a,b)=>(Math.abs(a-p.van.x)<1.32&&Math.abs(b-p.van.s)<2.62)||(a< -6.58&&Math.abs(b-165)<1.01)
   if(!solid(x,p.s))p.x=x
   if(!solid(p.x,s))p.s=s
   if(r||f)p.yaw=Math.atan2(-r,f)
-  p.v=(f||r)?step/dt:0
   if(p.phase==='deploy'){
    p.hold=near(p)&&keys.has('e')?p.hold+dt:0
    if(p.hold>=2){p.hold=0;p.phase='descend'}

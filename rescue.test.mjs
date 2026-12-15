@@ -16,6 +16,9 @@ test('barrier collision and time expiry',()=>{
  run(p,.3,'w')
  assert.equal(p.damage,1)
  assert.ok(p.s<55)
+ const hitX=p.x
+ run(p,.1,'wd')
+ assert.equal(p.x,hitX)
  p.left=.2;run(p,1)
  assert.equal(p.phase,'failed')
 })

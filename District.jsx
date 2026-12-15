@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {person} from './Actors'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {blocks,water} from './rescue.mjs'
 
@@ -59,7 +60,7 @@ function shadow(parent,w,d,x=0,z=0){
 }
 
 export function vehicle(type){
- const g=group(),{box,round,tube,done}=batch(g)
+ const g=group(),{box,round,tube,leaf,done}=batch(g)
  const van=type==='van',bus=type==='bus',auto=type==='auto',bike=type==='scooter'
  const w=van?2.12:bus?2.42:auto?1.5:bike?.48:1.82
  const d=van?4.85:bus?9:auto?2.6:bike?1.9:4.25
@@ -67,15 +68,26 @@ export function vehicle(type){
  const color=van?'#edf3f1':bus?'#1589b4':auto?'#159559':bike?'#ae3238':'#dc6135'
  shadow(g,w*2,d*1.52)
  for(const end of [-1,1])for(const side of [-1,1]){
-  const x=side*(bike?0:w/2-.055),z=end*d*.34,r=bus?.46:bike?.24:.34
+  if((bike||auto&&end<0)&&side===-1)continue
+  const x=side*(bike||auto&&end<0?0:w/2-.055),z=end*d*.34,r=bus?.46:bike?.24:.34
   tube(x,r,z,2*r,.19,2*r,'#111824',Math.PI/2)
   tube(x+side*.1,r,z,1.18*r,.05,1.18*r,'#99adbb',Math.PI/2)
   tube(x+side*.13,r,z,r*.52,.045,r*.52,dark,Math.PI/2)
+  if(!bike)for(let n=0;n<6;n++)tube(x+side*.135,r+Math.sin(n*1.047)*r*.43,z+Math.cos(n*1.047)*r*.43,.052,.024,.052,dark,Math.PI/2)
  }
  round(0,h*.38,0,w,h*.44,d,color)
  if(bike){
   round(0,.84,.15,.52,.24,1.1,dark);round(0,1.22,.08,.57,.72,.48,'#ffb736')
-  tube(0,1.8,.04,.48,.45,.48,dark);box(0,1.1,-.55,1,.08,.08,dark)
+  leaf(0,1.78,.04,.49,.51,.48,dark);box(0,1.1,-.55,1,.08,.08,dark)
+  round(0,1.77,-.14,.36,.15,.15,'#7db9c4')
+  round(0,.85,-.56,.53,.78,.31,color,0,0,-.18)
+  round(0,.65,.82,.45,.15,.09,red)
+  for(const side of [-1,1]){
+   tube(side*.27,1.28,-.23,.143,.69,.143,gold,0,0,.91)
+   tube(side*.23,.61,-.13,.19,.61,.19,dark)
+   tube(side*.41,1.22,-.53,.031,.31,.031,dark)
+   leaf(side*.41,1.4,-.53,.17,.1,.07,dark)
+  }
  }else{
   round(0,h*.74,van?.15:0,w*.97,h*.46,d*(auto?.84:van?.92:bus?.98:.68),auto?gold:van?white:glass)
   round(0,h*.97,0,w*.99,.17,auto?d*.88:van||bus?d*.98:d*.62,auto?gold:white)
@@ -92,7 +104,30 @@ export function vehicle(type){
   box(0,h*.75,-d*(auto?.429:van?.431:.495),w*.83,h*.31,.06,glass)
   box(0,.42,d/2,w,.2,.15,dark)
  }
+ if(auto){
+  round(0,1.25,1.111,1.21,.45,.06,glass)
+  box(0,1.38,1.15,1.07,.028,.03,'#52758a')
+  for(let i=0;i<5;i++)box(0,.52+i*.051,1.31,.68,.027,.033,dark)
+  label(g,0,.88,1.34,.6,.166,'KA 05 849','',gold,dark)
+  round(0,.57,-1.22,.66,.54,.44,color)
+  for(const side of [-1,1])box(.741*side,1.27,0,.05,.66,.077,dark)
+ }
+ if(bus||type==='car'){
+  box(0,.52,-d/2-.04,w*.96,.17,.09,dark)
+  for(let j=0;j<4;j++)box(0,.61+.064*j,-d/2-.07,w*.45,.034,.05,'#a4b6be')
+  if(bus){
+   for(const x of [-.55,.55])box(x,1.27,-4.55,1.08,.86,.13,glass)
+   box(0,1.07,-4.61,2.32,.11,.08,white)
+   for(const side of [-1,1])for(let i=-3;i<=3;i++)box(side*1.201,2.18,i,.06,.89,.064,'#ccd3ce')
+  }else{
+   round(0,.86,-1.58,1.79,.22,.98,color)
+   box(0,1.45,0,1.66,.095,2.35,color)
+  }
+  for(const side of [-1,1])light(g,side*w*.37,.85,-d/2-.1,'#ffdf91',1.44)
+ }
  if(van){
+  box(0,.365,2.55,2.23,.145,.27,'#303a45')
+  for(let j=0;j<17;j++)box(-.96+j*.12,.45,2.59,.045,.021,.16,'#abbac1')
   for(const side of [-1,1]){
    const x=side*.442
    box(x,1.45,2.406,.875,1.82,.07,'#b4c6cb')
@@ -109,10 +144,15 @@ export function vehicle(type){
   }
   for(const side of [-1,1]){
    label(g,side*1.066,1.54,1.43,1.59,.45,'RESCUE 112','',white,red,side*Math.PI/2)
+   box(side*1.075,1.86,1.47,.023,.104,1.49,red)
+   box(side*1.075,1.86,1.46,.026,.42,.105,red)
+   for(const z of [-1.65,1.65])round(side*1.047,.601,z,.086,.27,.97,'#263649')
+   for(const y of [.89,1.76,2.21])box(side*.833,y,2.51,.088,.07,.05,'#718799')
    box(side*1.066,.85,.02,.03,.074,4.63,gold)
    box(side*1.071,1.49,-.64,.025,1.62,.025,'#697884')
    box(side*1.068,1.44,-.86,.048,.065,.22,dark)
   }
+  for(let j=0;j<5;j++)box(0,2.527,-1.62+.59*j,1.8,.056,.072,'#8194a1')
   box(0,2.55,1.46,1.78,.09,.4,dark)
   round(0,2.52,-.42,1.25,.22,1.12,'#bcccd2')
   for(let i=0;i<6;i++)box(0,2.642,-.78+i*.13,.94,.018,.056,'#657385')
@@ -128,30 +168,10 @@ export function vehicle(type){
  return g
 }
 
-export function human(color,uniform=false){
- const g=group(),{round,box,tube,leaf,done}=batch(g)
- const skin='#ad6e4b'
- round(0,1.09,0,.48,.65,.32,color)
- tube(0,1.43,0,.17,.21,.17,skin)
- leaf(0,1.63,0,.39,.46,.395,skin)
- leaf(0,1.756,.032,.417,.29,.46,uniform?gold:'#292129')
- box(0,1.61,-.176,.19,.039,.04,dark)
- if(uniform){
-  box(0,1.69,0,.448,.065,.49,gold)
-  for(const y of [1.21,.92])box(0,y,0,.5,.085,.346,'#faff99')
-  label(g,0,1.075,.17,.42,.148,'112','',dark)
- }
- const limbs=[]
- for(const dir of [-1,1]){
-  for(const arm of [false,true]){
-   const pivot=group(g,dir*(arm?.301:.132),arm?1.35:.85,0)
-   const b=batch(pivot)
-   b.round(0,-.326,0,arm?.155:.194,arm?.615:.745,arm?.195:.26,arm?color:dark)
-   b.round(0,arm?-.67:-.755,arm?0:-.05,.176,.16,arm?.18:.36,arm?skin:'#0c1722')
-   b.done();limbs.push(pivot)
-  }
- }
- done();g.userData.shadow=shadow(g,1.38,1);g.userData.limbs=limbs;return g
+export function human(color,role,variant){
+ const g=person(color,role,variant)
+ g.userData.shadow=shadow(g,1.3,.88)
+ return g
 }
 
 const stores=[
@@ -159,7 +179,7 @@ const stores=[
  ['MALLIGE SILKS','ಮಲ್ಲಿಗೆ ಸಿಲ್ಕ್ಸ್','#873260'],['METRO PHARMA','ಔಷಧಿ','#156559'],
  ['DARSHINI','ದರ್ಶಿನಿ','#be5319'],['AUTO WORKS','ಆಟೋ ವರ್ಕ್ಸ್','#244b83'],
  ['CITY BAKERY','ಬೇಕರಿ','#ad3340'],['BOOK HOUSE','ಪುಸ್ತಕ ಮನೆ','#394675'],
- ['UDUPI TIFFIN','ಉಡುಪಿ ತಿಂಡಿ','#9c411d'],['SAGAR STORES','ಸಾಗರ್ ಅಂಗಡಿ','#137a80']
+ ['CHAI POINT','ಚಹಾ ಅಂಗಡಿ','#19735b'],['UDUPI TIFFIN','ಉಡುಪಿ ತಿಂಡಿ','#9c411d'],['SAGAR STORES','ಸಾಗರ್ ಅಂಗಡಿ','#137a80']
 ]
 function building(parent,side,i){
  const g=group(parent,side*10.7,0,-i*12-6)
@@ -168,8 +188,17 @@ function building(parent,side,i){
  const {box,tube,leaf,done}=batch(g)
  const seed=i*7+(side+1)*2+60
  const hospital=side===1&&i===15,flat=side===-1&&i===14
- const [en,kn,bg]=hospital?['CITY HOSPITAL','ಆಸ್ಪತ್ರೆ','#007e80']:flat?['SRI NIVAS','ಶ್ರೀ ನಿವಾಸ','#3c527e']:stores[seed%10]
+ const [en,kn,bg]=hospital?['CITY HOSPITAL','ಆಸ್ಪತ್ರೆ','#007e80']:flat?['SRI NIVAS','ಶ್ರೀ ನಿವಾಸ','#3c527e']:stores[seed%stores.length]
  const col=['#cf9a79','#a7c4bb','#e2c298','#b7a7ab','#d6a99a','#97aece'][seed%6]
+ if(i===3&&side===1||i===9&&side===-1){
+  box(0,.8,-.5,12,1.6,1,'#beaa88');box(0,1.62,-.5,12,.14,1.17,white)
+  for(let n=-5;n<=5;n+=2){
+   box(n,1.1,0,.35,2.2,.43,'#a05b42')
+   for(let j=0;j<3;j++)leaf(n+j*.32,2.4+j*.3,-1.3,2.45,2.68,2.4,['#2d5445','#507840','#355934'][j])
+  }
+  box(0,3,-6,12,6,4,col)
+  done();return
+ }
  const floors=flat?3:1+seed%4,H=4+floors*3.12
  box(0,H/2,-5,11.84,H,9.9,col)
  box(0,1.68,0,11.45,3.25,.14,'#283343')
@@ -177,6 +206,19 @@ function building(parent,side,i){
   const x=j*2.17
   box(x,1.34,.105,1.94,2.5,.12,j===0||seed%3===1?'#273e4c':'#e99c52')
   box(x,1.43,.18,.072,2.6,.1,dark);box(x,1.94,.18,2,.07,.08,dark)
+  if(j===0){
+   for(const dir of [-1,1]){
+    box(dir*.19,1.17,.32,.05,.57,.07,'#e1ceb0')
+    box(dir*.5,1.6,.252,.81,.15,.018,bg)
+   }
+   box(0,.095,.56,2.23,.19,.98,'#c4beb2')
+  }else if(seed%3===1){
+   for(let n=1;n<13;n++)box(x,n*.19,.242,1.96,.026,.03,'#58717b')
+  }else{
+   box(x,.48,.26,1.91,.85,.29,bg)
+   box(x,.94,.34,1.92,.09,.42,white)
+   for(let a=-3;a<=3;a++)box(x+a*.23,1.1,.38,.155,.26+Math.cos(a)*.1,.16,[red,gold,'#197871'][Math.abs(a)%3])
+  }
   box(x,2.57,.28,2.09,.13,.19,'#fff3bd')
  }
  for(let k=0;k<floors;k++){
@@ -186,6 +228,11 @@ function building(parent,side,i){
    box(a,y,.205,2.21,1.73,.12,(k+seed+Math.abs(a))%3<1?'#ffc684':'#264354')
    for(const x of [-.65,0,.65])box(a+x,y,.309,.057,1.76,.085,'#aaa99b')
    box(a,y+.97,.3,2.67,.14,.91,white)
+  }
+  if(seed%2===1){
+   box(4.92,y-.54,.41,1.34,.73,.63,'#d3d0c5')
+   tube(4.92,y-.54,.76,.58,.08,.58,'#495566',0,0,Math.PI/2)
+   for(let r=-2;r<=2;r++)box(4.92,y-.54+r*.108,.81,.59,.031,.021,'#afbcbc')
   }
   const width=flat?10:seed%2?6.1:10.8
   box(0,y-1.22,.35,width,.24,2.09,white)
@@ -203,10 +250,15 @@ function building(parent,side,i){
  box(0,H+.49,-.2,11.8,.78,.18,col)
  tube(-2,H+1.14,-2,2.12,2.22,2.12,dark)
  for(let n=0;n<4;n++)tube(-2,H+.37+n*.54,-2,2.16,.072,2.16,'#425262')
+ if(seed%3===2){
+  for(const x of [-5.1,-1.74,1.74,5.1])box(x,H/2+2,.25,.32,H-4,.49,'#f3dfc2')
+  box(0,H+.34,.18,12.15,.47,.94,bg)
+ }
  box(5.62,H/2,.2,.23,H,.24,'#59677a')
  box(0,3.49,.42,11.46,1.37,.23,bg)
  label(g,0,3.49,.55,10.99,1.31,en,kn,bg)
- for(let a=0;a<16;a++)if(!flat||Math.abs(a-7.5)>2)box(-5.29+a*.71,2.64,1,.72,.16,1.91,a%2?bg:white,0,0,.22)
+ if(seed%3===0&&!flat)box(0,2.61,.94,11.65,.234,1.94,'#485e67')
+ else for(let a=0;a<16;a++)if(!flat||Math.abs(a-7.5)>2)box(-5.29+a*.71,2.64,1,.72,.16,1.91,a%2?bg:white,0,0,.22)
  for(const a of [-5.45,5.45])box(a,1.4,.54,.24,2.8,.25,col)
  if(i%2===0||hospital){
   const sign=group(g,-side*4.7,4.42,1.64)
@@ -252,7 +304,18 @@ export function district(){
   for(let i=-1;i<9;i++){
    const s=i*24,x=side*7.42
    const {box,tube,leaf,done}=batch(g)
-   box(side*9,.043,-s-12,4,.176,24,'#868489')
+   box(side*9,.043,-s-12,4,.176,24,'#787982')
+   for(let j=0;j<16;j++)box(side*9,.138,-s-1.5*j,3.85,.009,.028,'#484b59')
+   box(side*10.23,.141,-s-12,1.18,.013,24,'#50525b')
+   if(i===1&&side>0||i===4&&side<0){
+    const stop=group(g,side*8.69,0,-s-17)
+    box(side*9.29,1.31,-s-17,.17,2.46,5.45,'#176474')
+    box(side*8.45,2.69,-s-17,2.79,.19,5.9,'#31505d')
+    box(side*8.68,.63,-s-17,.81,.15,4.85,'#d6a760')
+    for(const a of [-2.6,0,2.6])tube(side*8.18,1.3,-s-17+a,.11,2.62,.11,'#98b6b9')
+    label(stop,-side*1.68,2.55,0,5.86,.53,'BUS STOP    •    500 D    /    SILK BOARD','', '#106c6d',white,-side*Math.PI/2)
+    label(stop,0,2.58,2.98,2.46,.72,'BUS STOP','ಬಸ್ ನಿಲ್ದಾಣ','#165765')
+   }
    for(let j=0;j<24;j++)box(7*side,.1,-s-j,.19,.22,.98,j%2?'#edb444':'#161e27')
    if(s!==168){
    tube(x,3.56,-s,.134,7.12,.134,dark)
@@ -267,7 +330,9 @@ export function district(){
    }
    if(i!==6&&i!==7){
     tube(x,2.26,-s-9,.39,4.5,.39,'#543833')
-    for(let k=0;k<9;k++)leaf(x+Math.sin(k*2.4)*1.36,4.69+(k*17%5)*.6,-s-9+Math.cos(k*2.4)*1.6,3.4,3.14,3.65,['#214943','#396451','#597446'][k%3])
+    shadow(g,5,6,x,-s-9).position.y=.153
+    for(const a of [-1,1])tube(x+.56*a,3.71,-s-9,.24,2.7,.22,'#4b352c',-a*.55)
+    for(let k=0;k<14;k++)leaf(x+Math.sin(k*2.4)*1.36,4.69+(k*17%5)*.6,-s-9+Math.cos(k*2.4)*1.6,2.18+k%4*.31,2.48,2.95,['#19413b','#326451','#577342','#719559'][k%4])
    }
    for(let l=0;l<2;l++)for(let n=0;n<6;n++){
     const a=7-l*.45-1.17*Math.sin(n*Math.PI/6),b=7-l*.45-1.17*Math.sin((n+1)*Math.PI/6)
@@ -317,6 +382,9 @@ export function district(){
  for(let k=0;k<12;k++)box(-7+k*1.3,.83,-200.64,.62,.86,.15,'#b93622',-.29)
  for(const x of [-1,1])tube(-8+x,.73,-165,.11,1.48,.11,dark)
  box(-8,.88,-165,2.26,.68,.91,'#b1412e')
+ for(const x of [-8.96,-7.02])tube(x,1.53,-165,.06,2.68,.06,'#604335')
+ for(let j=0;j<10;j++)box(-9.16+j*.258,2.77,-165,.261,.12,1.9,j%2?'#ec743a':'#fce5ac',0,0,.13)
+ for(const x of [-8.72,-7.32])tube(x,.43,-164.54,.57,.13,.57,dark,0,0,Math.PI/2)
  label(g,-8,1,-164.52,2,.51,'FRUIT STALL','',dark)
  for(let k=0;k<11;k++)leaf(-9+k*.19,1.33,-165,.22,.22,.22,k%2?gold:'#6dcc4a')
  label(g,7.41,2.23,-182,2.48,.93,'+  SAFE POINT','', '#087154')

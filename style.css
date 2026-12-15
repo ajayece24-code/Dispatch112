@@ -171,3 +171,17 @@ progress.urgent{accent-color:var(--red)}
 .guide3{bottom:19px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;color:#ffcf71}
 .guide3 small{display:block;margin-top:4px}
 @media(max-width:670px){.task3{left:5px;top:5px;padding:8px}.timer3{top:110px;right:5px;padding:6px}.cover3{background:#091425b3}}
+
+.rescue3 .route3{position:absolute;bottom:24px;left:22px;width:clamp(112px,13vw,176px);height:auto;pointer-events:none;border:3px solid #b8d4d559;border-radius:18px;box-shadow:0 8px 18px #030d1a4d}
+.segments3{display:flex;gap:4px;margin:9px 0 2px}
+.segments3 i{height:3px;background:#485c68;flex:1}
+.segments3 .lit{background:#68e7dc}
+.rescue3 .comms3,.rescue3 .win3{place-items:center start;padding:3vw;backdrop-filter:none;background:linear-gradient(90deg,#040e1fcd,#040e1f42,transparent)}
+.rescue3 .comms3 .sheet{background:#071925f2;border-top:3px solid #5ed7d3;width:min(455px,94vw);padding:18px 23px}
+.comms3 .sheet p{font-size:14px;margin:7px 0}
+.comms3 .sheet blockquote{font-size:17px}
+.rescue3 .comms3 audio{margin:2px 0 8px}
+.rescue3 .win3 .sheet{border-top:4px solid #61ebbc;animation:rise3 .55s ease-out;width:min(415px,94vw)}
+.medal3{font-size:15px;color:#68ffbf;font-weight:800;margin:19px 0 0}
+@keyframes rise3{from{transform:translateY(22px);opacity:0}}
+@media(max-width:900px){.rescue3 .route3{bottom:105px;left:10px}}

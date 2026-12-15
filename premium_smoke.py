@@ -8,7 +8,7 @@ with sync_playwright() as tool:
     page=browser.new_page(viewport={'width':1200,'height':700})
     page.set_default_timeout(25000)
     errors=[]
-    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('pageerror',lambda e:(print(str(e),flush=True),errors.append(str(e))))
     page.on('response',lambda r: print('HTTP',r.status,r.url,flush=True) if r.status>=400 else None)
     page.goto(os.getenv('DISPATCH_TEST_URL','http://127.0.0.1:5112'))
     def click(name):
@@ -30,6 +30,7 @@ with sync_playwright() as tool:
     page.wait_for_selector('.prediction summary')
     print(page.locator('summary').inner_text(),flush=True)
     page.wait_for_function("document.querySelector('audio').ended")
+    snap('radio')
     press('v')
     click('Respond')
     wait("d.phase==='drive'")
@@ -71,6 +72,8 @@ with sync_playwright() as tool:
     press('e')
     page.get_by_text('Both sisters safe').wait_for()
     print(page.locator('.sheet').inner_text(),flush=True)
+    page.wait_for_timeout(950)
+    snap('success')
     click('Restart mission')
     page.wait_for_selector('.prediction summary')
     click('Main menu')
